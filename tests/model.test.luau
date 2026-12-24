@@ -353,6 +353,32 @@ do -- an open omp says its host and what it is doing, each unless turned off
 	eq("one host goes unnamed", said(by, "o3"), "nil idle nil nil")
 end
 
+do -- an open omp names its tab where the list below has another name for it
+	local tabs = {
+		tab(10, 1, { name = "shop" }),
+		tab(11, 2, { title = "🧪 OCR: Hangul" }),
+		tab(12, 3, { title = "~/projects/site", cwd = "/Users/me/projects/site" }),
+		tab(13, 5, { title = "🧪 LEFT: one" }),
+	}
+	local s = snap(0, tabs, {
+		pane(1, 10, { program = "omp", title = "🧪 PAY: Refunds" }),
+		pane(2, 11, { program = "omp", title = "🧪 OCR: Hangul" }),
+		pane(3, 12, { program = "omp", title = "omp" }),
+		pane(4, 10, { program = "omp", title = "omp" }),
+		pane(5, 13, { program = "omp", title = "🧪 LEFT: one" }),
+		pane(6, 13, { program = "omp", title = "🧪 RIGHT: two" }),
+	}, { agents = { agent(1, "idle"), agent(2, "idle"), agent(3, "idle"), agent(4, "idle"), agent(5, "idle"), agent(6, "idle") } })
+	local _, by = rows(model.memory(), s)
+	eq("a named tab", `{by.o1.title} | {by.o1.tab_name}`, "🧪 PAY: Refunds | shop")
+	eq("a tab that goes by its session", `{by.o2.title} | {by.o2.tab_name}`, "🧪 OCR: Hangul | nil")
+	eq("one that goes by its folder", `{by.o3.title} | {by.o3.tab_name}`, "site | nil")
+	eq("a session without a name has its tab's", `{by.o4.title} | {by.o4.tab_name}`, "shop | nil")
+	eq("a split goes by its focused pane", `{by.o5.tab_name} | {by.o6.tab_name}`, "nil | 🧪 LEFT: one")
+	eq("only they say it", by.t10.tab_name, nil)
+	_, by = rows(model.memory(), s, nil, { omp_tabs = false })
+	eq("no tab names", `{by.o1.title} | {by.o1.tab_name}`, "🧪 PAY: Refunds | nil")
+end
+
 do -- the open omp you are in is the one marked, and the mark moves with you
 	local mem = model.memory()
 	local tabs = { tab(10, 1), tab(11, 2), tab(12, 4) }

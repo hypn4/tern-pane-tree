@@ -258,7 +258,13 @@ local function label(row)
 	if row.doing == "working" then
 		said = `working {row.time}`
 	end
-	return row.title .. (if row.host then `, {row.host}` else "") .. (if said then `, {said}` else "")
+	local out = row.title
+	for _, part in { row.tab_name or "", row.host or "", said or "" } do
+		if part ~= "" then
+			out ..= `, {part}`
+		end
+	end
+	return out
 end
 
 -- A tab's row, and a link's: an icon, a name over where it is, a status.
@@ -279,9 +285,21 @@ function draw.tab(root, row)
 	tile(deck, "front", row.icon, row.glyph, "pt-tile")
 	local text = kit.el(tab, "text", "span", { class = "pt-text" })
 	kit.el(text, "title", "span", { class = "pt-title", text = row.title })
-	local under = if row.thin then row.host else row.sub
-	if under then
-		kit.el(text, "sub", "span", { class = "pt-sub", text = under })
+	if not row.thin then
+		if row.sub then
+			kit.el(text, "sub", "span", { class = "pt-sub", text = row.sub })
+		end
+	elseif row.tab_name or row.host then
+		local where = kit.el(text, "sub", "span", { class = "pt-sub" })
+		if row.tab_name then
+			kit.el(where, "tab", "span", { class = "pt-in", text = row.tab_name })
+		end
+		if row.host then
+			kit.el(where, "host", "span", {
+				class = "pt-at",
+				text = if row.tab_name then `, {row.host}` else row.host,
+			})
+		end
 	end
 	status(tab, row)
 	return tab

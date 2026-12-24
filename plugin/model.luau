@@ -66,9 +66,10 @@ export type Row = {
 	tab: number?,
 	busy: boolean?,
 	tab_busy: boolean?,
-	-- An open omp's small row: its tab is in the tooltip. Its host, when there
-	-- are several, and what it is doing.
+	-- An open omp's small row. Its tab's name in the list below, when it goes
+	-- by another, its host, when there are several, and what it is doing.
 	thin: boolean?,
+	tab_name: string?,
 	host: string?,
 	doing: ("working" | "waiting" | "idle")?,
 	-- The session a heading folds and opens tabs in: a host's own when it has
@@ -119,6 +120,7 @@ model.OPTIONS = {
 	{ key = "works", on = true },
 	{ key = "commands", on = false },
 	{ key = "omps", on = true },
+	{ key = "omp_tabs", on = true },
 	{ key = "omp_hosts", on = true },
 	{ key = "omp_states", on = true },
 	{ key = "tree", on = true },
@@ -594,6 +596,8 @@ function model.rows(
 				local row = link("o", p, if model.glyph(p.title) then p.title else where)
 				row.thin = true
 				row.on = p.focused or nil
+				local called = folder(title)
+				row.tab_name = if options.omp_tabs and called ~= row.title then called else nil
 				row.host = if options.omp_hosts then place else nil
 				if not options.omp_states then
 					row.badge, row.time = nil, nil

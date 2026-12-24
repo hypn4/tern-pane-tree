@@ -26,6 +26,7 @@ expect-node ".pt-group[data-group='omp']"
 key ArrowDown
 key ArrowDown
 key ArrowDown
+key ArrowDown
 key Enter
 wait 500
 expect-node ".pt-root:not(:has(.pt-pane))"

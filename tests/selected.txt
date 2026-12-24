@@ -8,7 +8,7 @@ type "tests/fixtures/omp 0 idle '🧪 ONE: first'"
 key Enter
 expect "reported"
 wait 1100
-expect-node ".pt-link.thin.on[aria-current='true'][aria-label='🧪 ONE: first, idle']"
+expect-node ".pt-link.thin.on[aria-current='true'][aria-label='🧪 ONE: first, first, idle']"
 tab new
 expect-node ".pt-root:not(:has(.pt-link.on))"
 rename "second"
@@ -17,7 +17,7 @@ type "tests/fixtures/omp 0 idle '🧪 RIGHT: second'"
 key Enter
 expect "reported"
 wait 1100
-expect-node ".pt-link.thin.on[aria-label='🧪 RIGHT: second, idle']"
+expect-node ".pt-link.thin.on[aria-label='🧪 RIGHT: second, second, idle']"
 # The other pane of the split, with an omp of its own.
 click ".pt-pane:not(.last)"
 expect-node ".pt-root:not(:has(.pt-link.on))"
@@ -25,23 +25,23 @@ type "tests/fixtures/omp 0 idle '🧪 LEFT: second'"
 key Enter
 expect "reported"
 wait 1100
-expect-node ".pt-link.thin.on[aria-label='🧪 LEFT: second, idle']"
-expect-node ".pt-link.thin[aria-current='false'][aria-label='🧪 RIGHT: second, idle']"
+expect-node ".pt-link.thin.on[aria-label='🧪 LEFT: second, second, idle']"
+expect-node ".pt-link.thin[aria-current='false'][aria-label='🧪 RIGHT: second, second, idle']"
 expect-node ".pt-root:not(:has(.pt-link.on ~ .pt-link.on))"
 # From the top of the list, where the shown tab is out of sight: the rows are
-# at y 82, 112 and 142 and stay there from click to click.
+# at y 82, 118 and 154 and stay there from click to click.
 move 100 200
 wheel 0 -3000
 wait 300
 click 100 97
 expect-node ".pt-link.thin.on[aria-label^='🧪 ONE']"
 wait 500
-click 100 157
+click 100 172
 expect-node ".pt-link.thin.on[aria-label^='🧪 RIGHT']"
 expect-node ".pt-link.thin:not(.on)[aria-label^='🧪 ONE']"
 wait 500
 shot right
-click 100 127
+click 100 136
 expect-node ".pt-link.thin.on[aria-label^='🧪 LEFT']"
 expect-node ".pt-link.thin:not(.on)[aria-label^='🧪 RIGHT']"
 wait 500

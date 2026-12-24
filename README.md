@@ -4,7 +4,7 @@ A [Tern](https://github.com/stencil-hq/tern) terminal plugin that turns the vert
 
 | List, dark | Options, dark | List, light | Options, light |
 | --- | --- | --- | --- |
-| <img src="assets/list-dark.png" width="180" alt="A sidebar with three groups of links at the top, Needs you, Working and Open omps, above the tabs of two hosts. A split tab shows its two panes under it."> | <img src="assets/options-dark.png" width="180" alt="The same sidebar with the List options menu open at its foot: seven options, most of them checked."> | <img src="assets/list-light.png" width="180" alt="The same list in the light theme."> | <img src="assets/options-light.png" width="180" alt="The same menu in the light theme."> |
+| <img src="assets/list-dark.png" width="180" alt="A sidebar with three groups of links at the top, Needs you, Working and Open omps, above the tabs of two hosts. A split tab shows its two panes under it."> | <img src="assets/options-dark.png" width="180" alt="The same sidebar with the List options menu open at its foot: eight options, most of them checked."> | <img src="assets/list-light.png" width="180" alt="The same list in the light theme."> | <img src="assets/options-light.png" width="180" alt="The same menu in the light theme."> |
 
 ## What does it show?
 
@@ -21,7 +21,7 @@ Three groups at the top link straight to a pane:
 
 - **Needs you** has the panes with a badge, the most pressing first. It leaves out the tab you are looking at.
 - **Working** has the coding agents at work, in the order they started.
-- **Open omps** has every open omp (Oh My Pi) session with its host and state. The one you are in is highlighted.
+- **Open omps** has every open omp (Oh My Pi) session with its tab, host and state. The one you are in is highlighted.
 
 With remote hosts attached, each host gets a heading that stays in sight while you scroll its tabs. Click it to fold the host, or its <kbd>+</kbd> to open a tab there. A host that lost its connection offers **Retry**.
 
@@ -55,6 +55,7 @@ Click **List options** at the foot of the list, or right-click a heading. The me
 | Working | On | Shows the group of agents at work. |
 | Working: builds and servers too | Off | Adds other running commands to that group. |
 | Open omps | On | Shows the group of open omp sessions. |
+| Open omps: tab name | On | Names the tab on each of their rows, when the session has a name of its own. |
 | Open omps: host | On | Names the host on each of their rows, when there are several. |
 | Open omps: state | On | Shows on each row whether it is idle, working or waiting. |
 | Panes of split tabs | On | Lists the panes under a split tab. When off, the tab shows the most pressing status among them. |
