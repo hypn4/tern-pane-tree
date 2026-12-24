@@ -127,6 +127,7 @@ model.OPTIONS = {
 	{ key = "icons", on = true },
 	{ key = "icon_tiles", on = true },
 	{ key = "icon_colors", on = true },
+	{ key = "name_icons", on = true },
 } :: { Option }
 
 -- Every option's state, given the ones that were changed.
@@ -485,6 +486,13 @@ function model.rows(
 		local s = state[p.pane]
 		return s ~= nil and s ~= "exited" and (omp[p.pane] or command(p.program) == "omp")
 	end
+	-- A session's name, without its own icon in front where that is turned off.
+	local function name(title: string): string
+		if options.name_icons or model.glyph(title) == nil then
+			return title
+		end
+		return (string.gsub(title, "^[\128-\255]+ ", ""))
+	end
 	-- An icon and the session's own on it, which stands alone without squares.
 	local function icon(p: Pane?): (string?, string?)
 		if not options.icons then
@@ -548,7 +556,7 @@ function model.rows(
 
 		local split = #list > 1
 		local lead = panes[t.pane] or list[1]
-		local title = t.name or short(t.title)
+		local title = t.name or name(short(t.title))
 		local run = lead and lead.running
 		local sub: string? = if lead and lead.busy and run and state[lead.pane] == nil and not AGENTS[command(lead.program)]
 			then run.line
@@ -605,7 +613,7 @@ function model.rows(
 					kind = "pane",
 					id = p.pane,
 					tab = t.id,
-					title = short(p.title),
+					title = name(short(p.title)),
 					icon = face,
 					glyph = own,
 					on = p.focused or nil,
@@ -653,13 +661,13 @@ function model.rows(
 			local need = options.needs and tone ~= nil and not shown
 			local work = options.works and tone == nil and clock ~= nil and (agent or options.commands)
 			if need and tone then
-				table.insert(needs, { row = link("n", p, short(p.title)), by = RANK[tone] })
+				table.insert(needs, { row = link("n", p, name(short(p.title))), by = RANK[tone] })
 			elseif work and clock then
-				table.insert(works, { row = link("w", p, short(p.title)), by = clock.start })
+				table.insert(works, { row = link("w", p, name(short(p.title))), by = clock.start })
 			end
 			if options.omps and open_omp(p) then
 				-- It goes by the name it gave its session, else its tab's.
-				local row = link("o", p, if model.glyph(p.title) then p.title else where)
+				local row = link("o", p, if model.glyph(p.title) then name(p.title) else where)
 				row.thin = true
 				row.on = p.focused or nil
 				local called = folder(title)

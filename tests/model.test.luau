@@ -377,6 +377,11 @@ do -- an open omp names its tab where the list below has another name for it
 	eq("only they say it", by.t10.tab_name, nil)
 	_, by = rows(model.memory(), s, nil, { omp_tabs = false })
 	eq("no tab names", `{by.o1.title} | {by.o1.tab_name}`, "🧪 PAY: Refunds | nil")
+	_, by = rows(model.memory(), s, nil, { name_icons = false })
+	eq("no icons in names", `{by.o1.title} | {by.t11.title} | {by.p5.title} | {by.o6.tab_name}`, "PAY: Refunds | OCR: Hangul | LEFT: one | LEFT: one")
+	eq("nor does its tab count as another name", by.o2.tab_name, nil)
+	eq("the row's icon stays", by.o1.glyph, "🧪")
+	eq("nothing else is cut", `{by.o3.title} | {by.t10.title}`, "site | shop")
 end
 
 do -- the open omp you are in is the one marked, and the mark moves with you
