@@ -66,11 +66,13 @@ export type Row = {
 	tab: number?,
 	busy: boolean?,
 	tab_busy: boolean?,
-	-- An open omp's small row. Its tab's name in the list below, when it goes
-	-- by another, its host, when there are several, and what it is doing.
+	-- An open omp's small row. Its other name, its session's or its tab's, its
+	-- host, when there are several, on a line `apart` from that, and what it is
+	-- doing.
 	thin: boolean?,
-	tab_name: string?,
+	under: string?,
 	host: string?,
+	apart: boolean?,
 	doing: ("working" | "waiting" | "idle")?,
 	-- The session a heading folds and opens tabs in: a host's own when it has
 	-- just the one, a group's stand-in (`NEED`, `WORK`).
@@ -122,6 +124,7 @@ model.OPTIONS = {
 	{ key = "omps", on = true },
 	{ key = "omp_tabs", on = true },
 	{ key = "omp_hosts", on = true },
+	{ key = "omp_host_lines", on = true },
 	{ key = "omp_states", on = true },
 	{ key = "tree", on = true },
 	{ key = "icons", on = true },
@@ -628,12 +631,13 @@ function model.rows(
 		end
 
 		-- A row at the top that opens `p`; `mark` tells its group's from others.
+		-- `under` goes below its title in place of the tab.
 		local where = t.name or short(t.cwd or "")
-		local function link(mark: string, p: Pane, title: string): Row
+		local function link(mark: string, p: Pane, title: string, under: string?): Row
 			local face, own = icon(p)
 			local name = folder(title)
 			local parts: { string } = {}
-			for _, part in { where, place or "" } do
+			for _, part in { under or where, place or "" } do
 				if part ~= "" and part ~= name then
 					table.insert(parts, part)
 				end
@@ -666,13 +670,18 @@ function model.rows(
 				table.insert(works, { row = link("w", p, name(short(p.title))), by = clock.start })
 			end
 			if options.omps and open_omp(p) then
-				-- It goes by the name it gave its session, else its tab's.
-				local row = link("o", p, if model.glyph(p.title) then name(p.title) else where)
+				-- It goes by the name its tab was given, with its session's under
+				-- it. In a tab without one it goes by its session's, else by the
+				-- folder, over what the list below calls that tab.
+				local session = if model.glyph(p.title) then name(p.title) else nil
+				local named = if options.omp_tabs then t.name else nil
+				local row = link("o", p, named or session or where, if named then session else nil)
 				row.thin = true
 				row.on = p.focused or nil
-				local called = folder(title)
-				row.tab_name = if options.omp_tabs and called ~= row.title then called else nil
+				local other = if named then session elseif options.omp_tabs then folder(title) else nil
+				row.under = if other ~= row.title then other else nil
 				row.host = if options.omp_hosts then place else nil
+				row.apart = (options.omp_host_lines and row.under ~= nil and row.host ~= nil) or nil
 				if not options.omp_states then
 					row.badge, row.time = nil, nil
 				elseif state[p.pane] == "waiting_input" then

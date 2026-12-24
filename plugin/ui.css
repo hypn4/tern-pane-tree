@@ -309,8 +309,8 @@
 	}
 }
 
-/* An open omp: small, as there can be many. Its tab and its host go under its
-   title, which keeps the row's width. */
+/* An open omp: small, as there can be many. Its other name and its host go
+   under its title, which keeps the row's width. */
 .pt-link.thin {
 	height: auto;
 	min-height: 30px;
@@ -323,24 +323,25 @@
 		line-height: 16px;
 	}
 	.pt-sub {
-		display: flex;
 		font-size: 10px;
 		line-height: 12px;
 	}
-	/* A long host gives way first, but keeps enough to tell it by. */
-	.pt-in,
-	.pt-at {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: pre;
-	}
-	.pt-in {
-		flex: 0 1 auto;
-	}
-	.pt-in + .pt-at {
-		flex: 0 1000 auto;
-		min-width: 44px;
+	/* On one line a long host gives way first, but keeps enough to tell it by. */
+	.pt-pair {
+		display: flex;
+		> * {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: pre;
+		}
+		.pt-in {
+			flex: 0 1 auto;
+			min-width: 0;
+		}
+		.pt-at {
+			flex: 0 1000 auto;
+			min-width: 44px;
+		}
 	}
 	.pt-deck {
 		--tile: 13px;

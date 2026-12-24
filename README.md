@@ -4,7 +4,7 @@ A [Tern](https://github.com/stencil-hq/tern) terminal plugin that turns the vert
 
 | List, dark | Options, dark | List, light | Options, light |
 | --- | --- | --- | --- |
-| <img src="assets/list-dark.png" width="180" alt="A sidebar with three groups of links at the top, Needs you, Working and Open omps, above the tabs of two hosts. A split tab shows its two panes under it."> | <img src="assets/options-dark.png" width="180" alt="The same sidebar with the List options menu open at its foot: twelve options, most of them checked."> | <img src="assets/list-light.png" width="180" alt="The same list in the light theme."> | <img src="assets/options-light.png" width="180" alt="The same menu in the light theme."> |
+| <img src="assets/list-dark.png" width="180" alt="A sidebar with three groups of links at the top, Needs you, Working and Open omps, above the tabs of two hosts. A split tab shows its two panes under it."> | <img src="assets/options-dark.png" width="180" alt="The same sidebar with the List options menu open at its foot: thirteen options, most of them checked."> | <img src="assets/list-light.png" width="180" alt="The same list in the light theme."> | <img src="assets/options-light.png" width="180" alt="The same menu in the light theme."> |
 
 ## What does it show?
 
@@ -21,7 +21,7 @@ Three groups at the top link straight to a pane:
 
 - **Needs you** has the panes with a badge, the most pressing first. It leaves out the tab you are looking at.
 - **Working** has the coding agents at work, in the order they started.
-- **Open omps** has every open omp (Oh My Pi) session with its tab, host and state. The one you are in is highlighted.
+- **Open omps** has every open omp (Oh My Pi) by its tab's name, with its session, host and state. The one you are in is highlighted.
 
 With remote hosts attached, each host gets a heading that stays in sight while you scroll its tabs. Click it to fold the host, or its <kbd>+</kbd> to open a tab there. A host that lost its connection offers **Retry**.
 
@@ -55,8 +55,9 @@ Click **List options** at the foot of the list, or right-click a heading. The me
 | Working | On | Shows the group of agents at work. |
 | Working: builds and servers too | Off | Adds other running commands to that group. |
 | Open omps | On | Shows the group of open omp sessions. |
-| Open omps: tab name | On | Names the tab on each of their rows, when the session has a name of its own. |
+| Open omps: tab name | On | Titles each of their rows with the name you gave the tab, and puts the session's name under it. When off, the session's name is the title. |
 | Open omps: host | On | Names the host on each of their rows, when there are several. |
+| Open omps: host below | On | Puts the host on a line of its own, below the session's name. When off, both share a line, which makes the rows lower but cuts long names shorter. |
 | Open omps: state | On | Shows on each row whether it is idle, working or waiting. |
 | Panes of split tabs | On | Lists the panes under a split tab. When off, the tab shows the most pressing status among them. |
 | Icons | On | Shows an icon on every row: the session's own, or the program's. |
@@ -72,9 +73,11 @@ The pictures in each table show the same tabs, with only the named options chang
 
 **Open omps** can leave out each detail on its own:
 
-| Default | Tab name off | Host off | State off |
-| --- | --- | --- | --- |
-| <img src="assets/options/omps-default.png" width="180" alt="Four omp rows, each with its session's name, its tab and host underneath, and its state at the end."> | <img src="assets/options/omps-no-tab.png" width="180" alt="The same rows with only the host underneath."> | <img src="assets/options/omps-no-host.png" width="180" alt="The same rows with only the tab name underneath."> | <img src="assets/options/omps-no-state.png" width="180" alt="The same rows without waiting, idle or a running time at the end."> |
+| Default | Tab name off | Host off |
+| --- | --- | --- |
+| <img src="assets/options/omps-default.png" width="230" alt="Four omp rows, each titled with its tab's name, with the session's name and the host on two lines underneath and the state at the end."> | <img src="assets/options/omps-no-tab.png" width="230" alt="The same rows, titled with the session's name, with only the host underneath."> | <img src="assets/options/omps-no-host.png" width="230" alt="The same rows with only the session's name underneath."> |
+| **Host below off** | **State off** | **Tab name, host and state off** |
+| <img src="assets/options/omps-one-line.png" width="230" alt="The same rows with the session's name and the host on one line, both cut short."> | <img src="assets/options/omps-no-state.png" width="230" alt="The same rows without waiting, idle or a running time at the end."> | <img src="assets/options/omps-least.png" width="230" alt="Four rows of one line each, with just the session's name."> |
 
 **Icons** can lose their color or their square, or go altogether:
 
@@ -82,7 +85,7 @@ The pictures in each table show the same tabs, with only the named options chang
 | --- | --- | --- |
 | <img src="assets/options/icons-default.png" width="230" alt="Rows with icons on white, gray and blue squares. The sessions' names start with the same icon again."> | <img src="assets/options/icons-gray.png" width="230" alt="The same rows, with the blue square turned gray."> | <img src="assets/options/icons-no-background.png" width="230" alt="The same rows, with plain icons in the color of the text and no squares."> |
 | **In names off** | **Background and in names off** | **Icons off** |
-| <img src="assets/options/icons-not-in-names.png" width="230" alt="The same rows with their squares. The names start with a word, and more of each fits."> | <img src="assets/options/icons-plain.png" width="230" alt="One plain icon at the start of each row, and none in the names."> | <img src="assets/options/icons-off.png" width="230" alt="Rows that start with the name. The icon inside a session's name is still there."> |
+| <img src="assets/options/icons-not-in-names.png" width="230" alt="The same rows with their squares, and session names that start with a word."> | <img src="assets/options/icons-plain.png" width="230" alt="One plain icon at the start of each row, and none in the names."> | <img src="assets/options/icons-off.png" width="230" alt="Rows that start with the name. The icon in front of a session's name is still there."> |
 
 > [!TIP]
 > To remove every icon, turn off both **Icons** and **Icons: in names**.

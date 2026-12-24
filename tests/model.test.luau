@@ -285,7 +285,7 @@ do -- every omp that is open is under one heading, whatever it is doing
 	local list, by = rows(mem, at(1000, true))
 	eq("one at work is there too", keys(list), "work w4 omp o1 o2 o4 s1 t10 t11 p2 p3 t12 t13")
 	eq("omp heading", `{by.omp.title} {by.omp.count}`, "omp 3")
-	eq("by its own title, else its tab's name or folder", `{by.o1.title} | {by.o2.title}`, "🧪 OCR: Hangul | work")
+	eq("by its tab's name, else its folder", `{by.o1.title} | {by.o2.title}`, "ocr | work")
 	eq("a thin row", by.o1.thin, true)
 	list, by = rows(mem, at(1000, true), nil, { works = false })
 	eq("without the work group", keys(list), "omp o1 o2 o4 s1 t10 t11 p2 p3 t12 t13")
@@ -339,6 +339,14 @@ do -- an open omp says its host and what it is doing, each unless turned off
 	eq("no states", said(by, "o1") .. ", " .. said(by, "o2"), "mac nil nil nil, mac nil nil nil")
 	eq("its tab still says it", by.t10.badge, "waiting")
 
+	eq("a host with nothing to stand apart from", `{by.o1.host} {by.o1.apart}`, "mac nil")
+	local named = at(4000, "working")
+	named.panes[1].title = "🧪 OCR: Hangul"
+	_, by = rows(mem, named, nil, all)
+	eq("the host on its own line", `{by.o1.title} {by.o1.under} {by.o1.host} {by.o1.apart}`, "a 🧪 OCR: Hangul mac true")
+	_, by = rows(mem, named, nil, { needs = false, works = false, omp_host_lines = false })
+	eq("or after the session", `{by.o1.host} {by.o1.apart}`, "mac nil")
+
 	_, by = rows(mem, at(5000, "working"))
 	eq("the shown tab's question is here", said(by, "o1"), "mac waiting waiting nil")
 	eq("work is in both groups", `{said(by, "o2")}, {by.w2.time}`, "mac working nil 1s, 1s")
@@ -353,7 +361,7 @@ do -- an open omp says its host and what it is doing, each unless turned off
 	eq("one host goes unnamed", said(by, "o3"), "nil idle nil nil")
 end
 
-do -- an open omp names its tab where the list below has another name for it
+do -- an open omp goes by its tab's name, over its session's
 	local tabs = {
 		tab(10, 1, { name = "shop" }),
 		tab(11, 2, { title = "🧪 OCR: Hangul" }),
@@ -369,17 +377,20 @@ do -- an open omp names its tab where the list below has another name for it
 		pane(6, 13, { program = "omp", title = "🧪 RIGHT: two" }),
 	}, { agents = { agent(1, "idle"), agent(2, "idle"), agent(3, "idle"), agent(4, "idle"), agent(5, "idle"), agent(6, "idle") } })
 	local _, by = rows(model.memory(), s)
-	eq("a named tab", `{by.o1.title} | {by.o1.tab_name}`, "🧪 PAY: Refunds | shop")
-	eq("a tab that goes by its session", `{by.o2.title} | {by.o2.tab_name}`, "🧪 OCR: Hangul | nil")
-	eq("one that goes by its folder", `{by.o3.title} | {by.o3.tab_name}`, "site | nil")
-	eq("a session without a name has its tab's", `{by.o4.title} | {by.o4.tab_name}`, "shop | nil")
-	eq("a split goes by its focused pane", `{by.o5.tab_name} | {by.o6.tab_name}`, "nil | 🧪 LEFT: one")
-	eq("only they say it", by.t10.tab_name, nil)
+	eq("a named tab", `{by.o1.title} | {by.o1.under}`, "shop | 🧪 PAY: Refunds")
+	eq("its tooltip has both in full", by.o1.sub, "🧪 PAY: Refunds")
+	eq("a tab that goes by its session", `{by.o2.title} | {by.o2.under}`, "🧪 OCR: Hangul | nil")
+	eq("one that goes by its folder", `{by.o3.title} | {by.o3.under}`, "site | nil")
+	eq("a session without a name has just its tab's", `{by.o4.title} | {by.o4.under}`, "shop | nil")
+	eq("in a tab without a name", `{by.o5.title} | {by.o5.under}`, "🧪 LEFT: one | nil")
+	eq("beside the pane that tab goes by", `{by.o6.title} | {by.o6.under}`, "🧪 RIGHT: two | 🧪 LEFT: one")
+	eq("only they say it", by.t10.under, nil)
 	_, by = rows(model.memory(), s, nil, { omp_tabs = false })
-	eq("no tab names", `{by.o1.title} | {by.o1.tab_name}`, "🧪 PAY: Refunds | nil")
+	eq("no tab names", `{by.o1.title} | {by.o1.under}`, "🧪 PAY: Refunds | nil")
+	eq("but for a session without one", `{by.o4.title} | {by.o4.under}`, "shop | nil")
 	_, by = rows(model.memory(), s, nil, { name_icons = false })
-	eq("no icons in names", `{by.o1.title} | {by.t11.title} | {by.p5.title} | {by.o6.tab_name}`, "PAY: Refunds | OCR: Hangul | LEFT: one | LEFT: one")
-	eq("nor does its tab count as another name", by.o2.tab_name, nil)
+	eq("no icons in names", `{by.o1.under} | {by.t11.title} | {by.p5.title} | {by.o6.under}`, "PAY: Refunds | OCR: Hangul | LEFT: one | LEFT: one")
+	eq("nor does its tab count as another name", by.o2.under, nil)
 	eq("the row's icon stays", by.o1.glyph, "🧪")
 	eq("nothing else is cut", `{by.o3.title} | {by.t10.title}`, "site | shop")
 end

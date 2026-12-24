@@ -27,6 +27,7 @@ key ArrowDown
 key ArrowDown
 key ArrowDown
 key ArrowDown
+key ArrowDown
 key Enter
 wait 500
 expect-node ".pt-root:not(:has(.pt-pane))"
@@ -36,11 +37,11 @@ click ".pt-session" right
 wait 300
 # Up from the first is the last: the icons leave the names, lose their color,
 # then their squares, then go.
-expect-node ".pt-link.thin[aria-label^='🧪 OCR: Hangul, ']"
+expect-node ".pt-link.thin[aria-label^='work, 🧪 OCR: Hangul, ']"
 key ArrowUp
 key Enter
 wait 500
-expect-node ".pt-link.thin[aria-label^='OCR: Hangul, '] .pt-glyph"
+expect-node ".pt-link.thin[aria-label^='work, OCR: Hangul, '] .pt-glyph"
 key ArrowUp
 key Enter
 wait 500

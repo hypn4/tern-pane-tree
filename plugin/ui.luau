@@ -261,7 +261,7 @@ local function label(row)
 		said = `working {row.time}`
 	end
 	local out = row.title
-	for _, part in { row.tab_name or "", row.host or "", said or "" } do
+	for _, part in { row.under or "", row.host or "", said or "" } do
 		if part ~= "" then
 			out ..= `, {part}`
 		end
@@ -293,16 +293,16 @@ function draw.tab(root, row)
 		if row.sub then
 			kit.el(text, "sub", "span", { class = "pt-sub", text = row.sub })
 		end
-	elseif row.tab_name or row.host then
-		local where = kit.el(text, "sub", "span", { class = "pt-sub" })
-		if row.tab_name then
-			kit.el(where, "tab", "span", { class = "pt-in", text = row.tab_name })
+	elseif row.under and row.host and not row.apart then
+		local pair = kit.el(text, "pair", "span", { class = "pt-sub pt-pair" })
+		kit.el(pair, "under", "span", { class = "pt-in", text = row.under })
+		kit.el(pair, "host", "span", { class = "pt-at", text = `, {row.host}` })
+	else
+		if row.under then
+			kit.el(text, "under", "span", { class = "pt-sub pt-in", text = row.under })
 		end
 		if row.host then
-			kit.el(where, "host", "span", {
-				class = "pt-at",
-				text = if row.tab_name then `, {row.host}` else row.host,
-			})
+			kit.el(text, "host", "span", { class = "pt-sub pt-at", text = row.host })
 		end
 	end
 	status(tab, row)

@@ -1,5 +1,6 @@
-# Every open omp says on its row which tab and host it runs in and what it is
-# doing, and the menu turns the three off one by one.
+# Every open omp goes by its tab's name and says on its row which session and
+# host it is and what it is doing. The menu turns the three off one by one, and
+# puts session and host on one line.
 size 1280 800
 ready
 tabs vertical
@@ -18,7 +19,7 @@ expect "reported"
 wait 1100
 # The one at work is under both headings.
 expect-node ".pt-group[data-group='work'] + .pt-link:not(.thin)"
-expect-node ".pt-link.thin[aria-label='🧪 OCR: Hangul, resting, macOS, idle'] .pt-in + .pt-at"
+expect-node ".pt-link.thin[aria-label='resting, 🧪 OCR: Hangul, macOS, idle'] .pt-text > .pt-in + .pt-at"
 # Tabs that lend their omp their name don't say it twice.
 expect-node ".pt-link.thin[aria-label^='busy, macOS, working '] .pt-time"
 expect-node ".pt-link.thin[aria-label='asking, PC, waiting'] .pt-badge[data-tone='waiting']"
@@ -40,12 +41,20 @@ key ArrowDown
 key Enter
 wait 500
 expect-node ".pt-root:not(:has(.pt-link.thin .pt-at))"
-expect-node ".pt-link.thin[aria-label='🧪 OCR: Hangul, resting, idle'] .pt-in"
+expect-node ".pt-link.thin[aria-label='resting, 🧪 OCR: Hangul, idle'] .pt-in"
 expect-node ".pt-link.thin[aria-label='asking, waiting']:not(:has(.pt-sub))"
 shot no-hosts
 key Enter
 wait 500
 expect-node ".pt-link.thin .pt-at"
+key ArrowDown
+key Enter
+wait 500
+expect-node ".pt-link.thin[aria-label='resting, 🧪 OCR: Hangul, macOS, idle'] .pt-pair > .pt-in + .pt-at"
+shot one-line
+key Enter
+wait 500
+expect-node ".pt-root:not(:has(.pt-pair))"
 key ArrowDown
 key Enter
 wait 500
