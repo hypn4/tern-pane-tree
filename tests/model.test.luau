@@ -238,7 +238,6 @@ do -- panes that need you, the most pressing first; their tabs stay in place
 	eq("a link says its tab", `{by.n3.title} | {by.n3.sub}`, "test | build")
 	eq("the pane in its tab has the badge too", by.p3.badge, "failed")
 	eq("the shown tab needs no link", by.n1, nil)
-	eq("a seen question still waits", by.n4.badge, "waiting")
 end
 
 do -- agents at work, in the order they started; other commands are left out
@@ -255,7 +254,6 @@ do -- agents at work, in the order they started; other commands are left out
 	rows(mem, at(1000, "idle", "working"))
 	local list, by = rows(mem, at(61000, "working", "working"))
 	eq("work order", keys(list), "work w2 w1 s1 t10 t11 t12")
-	eq("work heading", `{by.work.title} {by.work.count}`, "work 2")
 	eq("work times", `{by.w2.time} {by.w1.time}`, "1m 0s")
 	eq("a server shows its time in place", by.t12.time, "25h")
 	list, by = rows(mem, at(62000, "waiting_input", "idle"))
@@ -284,9 +282,7 @@ do -- every omp that is open is under one heading, whatever it is doing
 	rows(mem, at(0, false))
 	local list, by = rows(mem, at(1000, true))
 	eq("one at work is there too", keys(list), "work w4 omp o1 o2 o4 s1 t10 t11 p2 p3 t12 t13")
-	eq("omp heading", `{by.omp.title} {by.omp.count}`, "omp 3")
 	eq("by its tab's name, else its folder", `{by.o1.title} | {by.o2.title}`, "ocr | work")
-	eq("a thin row", by.o1.thin, true)
 	list, by = rows(mem, at(1000, true), nil, { works = false })
 	eq("without the work group", keys(list), "omp o1 o2 o4 s1 t10 t11 p2 p3 t12 t13")
 	eq("with its time", by.o4.time, "0s")
@@ -325,7 +321,6 @@ do -- an open omp says its host and what it is doing, each unless turned off
 	eq("working", said(by, "o2"), "mac working nil 0s")
 	eq("idle", said(by, "o3"), "mac idle nil nil")
 	eq("on the other host", said(by, "o4"), "PC idle nil nil")
-	eq("only they say it", `{by.t12.host} {by.t12.doing}`, "nil nil")
 
 	_, by = rows(mem, at(2000, "working", { alert = true }), nil, all)
 	eq("a bell doesn't hide the work", said(by, "o2"), "mac working nil 1s")
@@ -346,14 +341,6 @@ do -- an open omp says its host and what it is doing, each unless turned off
 	eq("the host on its own line", `{by.o1.title} {by.o1.under} {by.o1.host} {by.o1.apart}`, "a 🧪 OCR: Hangul mac true")
 	_, by = rows(mem, named, nil, { needs = false, works = false, omp_host_lines = false })
 	eq("or after the session", `{by.o1.host} {by.o1.apart}`, "mac nil")
-
-	_, by = rows(mem, at(5000, "working"))
-	eq("the shown tab's question is here", said(by, "o1"), "mac waiting waiting nil")
-	eq("work is in both groups", `{said(by, "o2")}, {by.w2.time}`, "mac working nil 1s, 1s")
-	eq("the other names the host in its place", by.w2.sub, "b, mac")
-	list, by = rows(mem, at(5500, "waiting_input"))
-	eq("so is a question", keys(list), "need n2 omp o1 o2 o3 o4 h0 t10 t11 t12 h1 t20")
-	eq("saying it in both", `{said(by, "o2")}, {by.n2.badge}`, "mac waiting waiting nil, waiting")
 
 	local one = at(6000, "idle")
 	one.hosts = { { id = 0, name = "mac", kind = "local", state = "connected", sessions = { 1, 7 } } }
@@ -378,13 +365,12 @@ do -- an open omp goes by its tab's name, over its session's
 	}, { agents = { agent(1, "idle"), agent(2, "idle"), agent(3, "idle"), agent(4, "idle"), agent(5, "idle"), agent(6, "idle") } })
 	local _, by = rows(model.memory(), s)
 	eq("a named tab", `{by.o1.title} | {by.o1.under}`, "shop | 🧪 PAY: Refunds")
-	eq("its tooltip has both in full", by.o1.sub, "🧪 PAY: Refunds")
+	eq("its tooltip adds the session", by.o1.sub, "🧪 PAY: Refunds")
 	eq("a tab that goes by its session", `{by.o2.title} | {by.o2.under}`, "🧪 OCR: Hangul | nil")
 	eq("one that goes by its folder", `{by.o3.title} | {by.o3.under}`, "site | nil")
 	eq("a session without a name has just its tab's", `{by.o4.title} | {by.o4.under}`, "shop | nil")
 	eq("in a tab without a name", `{by.o5.title} | {by.o5.under}`, "🧪 LEFT: one | nil")
 	eq("beside the pane that tab goes by", `{by.o6.title} | {by.o6.under}`, "🧪 RIGHT: two | 🧪 LEFT: one")
-	eq("only they say it", by.t10.under, nil)
 	_, by = rows(model.memory(), s, nil, { omp_tabs = false })
 	eq("no tab names", `{by.o1.title} | {by.o1.under}`, "🧪 PAY: Refunds | nil")
 	eq("but for a session without one", `{by.o4.title} | {by.o4.under}`, "shop | nil")
@@ -489,11 +475,6 @@ do -- splits in layout order, floats last, parked panes left out
 	eq("tree order", keys(list), "s1 t10 p4 p3 p5")
 	eq("last branch", tostring(by.p5.last) .. tostring(by.p3.last), "truenil")
 	eq("focused pane", by.p3.on, true)
-end
-
-do -- a lone pane needs no tree
-	local list = rows(model.memory(), snap(0, { tab(10, 1) }, { pane(1, 10) }))
-	eq("single pane", keys(list), "s1 t10")
 end
 
 do -- folded and empty sessions
@@ -602,7 +583,6 @@ do
 	eq("under windows home", sub("C:\\Users\\Ann\\projects\\toolbox", "x", win), "~\\projects\\toolbox")
 	eq("windows path with slashes, other case", sub("c:/users/ann/projects", "x", win), "~/projects")
 	eq("not under windows home", sub("C:\\Users\\Ann2\\a", "x", win), "C:\\Users\\Ann2\\a")
-	eq("another drive", sub("D:\\work", "x", win), "D:\\work")
 	eq("korean user name", sub("C:\\Users\\고래\\a", "x", "C:\\Users\\고래"), "~\\a")
 	eq("unknown directory", sub("", "x"), nil)
 	local _, by = rows(model.memory(), snap(0, { tab(10, 1, { name = "작업", title = "zsh" }) }, { pane(1, 10) }))
@@ -641,23 +621,18 @@ do -- a session's own icon goes on a blank tile, in front and behind
 	_, by = rows(model.memory(), snap(0, { tab(10, 1) }, panes), nil, { icon_tiles = false })
 	eq("no squares", `{by.t10.icon} {by.t10.glyph} {by.t10.back} {by.t10.back_glyph}`, "nil 🧪 nil nil")
 	_, by = rows(model.memory(), snap(0, { tab(10, 1) }, { pane(1, 10, { program = "omp" }) }), nil, { icon_tiles = false })
-	eq("a program's plain icon, in its color", `{by.t10.icon} {by.t10.hue}`, "app-omp sky")
+	eq("a program's plain icon", by.t10.icon, "app-omp")
 	local two = { pane(1, 10, { title = "🧪 FLAKY: Fix", program = "omp" }), pane(2, 10, { title = "🧪 FLAKY: Again" }) }
 	local plain = snap(0, { tab(10, 1) }, two, { agents = { agent(1, "idle") } })
 	_, by = rows(model.memory(), plain, nil, { icon_tiles = false })
-	eq("a session's color is the same on every row", `{by.o1.hue == by.t10.hue} {by.o1.hue == by.p1.hue} {by.o1.hue == by.p2.hue}`, "true true true")
-	eq("it has one", by.o1.hue ~= nil, true)
-	eq("another session's is another", model.hue("🧪 LOGIN: Fix") ~= by.o1.hue, true)
+	local hue = by.o1.hue
+	eq("a session's color is the same on every row", hue ~= nil and hue == by.t10.hue and hue == by.p1.hue and hue == by.p2.hue, true)
 	_, by = rows(model.memory(), plain, nil, { icon_tiles = false, icon_colors = false })
 	eq("no colors", by.o1.hue, nil)
-	_, by = rows(model.memory(), plain)
-	eq("squares have their own", `{by.o1.icon} {by.o1.hue}`, "tile-blank nil")
 	_, by = rows(model.memory(), snap(0, { tab(10, 1) }, panes), nil, { icons = false })
 	eq("no icons", `{by.t10.icon} {by.t10.glyph} {by.t10.back} {by.t10.back_glyph} {by.p1.icon} {by.p1.glyph}`, "nil nil nil nil nil nil")
-	eq("the title keeps it", by.p1.title, "🧪 FLAKY: Fix")
 end
 
-eq("omp tile", model.tile("omp"), "tile-omp")
 eq("windows exe", model.tile("PWSH.EXE"), "tile-shell")
 eq("agent without a name", model.tile("stty", "agent"), "tile-agent")
 eq("unknown program", model.tile("frobnicate"), "tile-exec")

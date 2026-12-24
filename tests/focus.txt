@@ -24,4 +24,3 @@ expect-node ".pt-tab[aria-label='one']"
 click ".pt-session[data-session='Default'] .pt-add"
 expect-node ".pt-session.on[data-session='Default']"
 expect-node ".pt-tab.on:not([aria-label='one'])"
-shot sessions

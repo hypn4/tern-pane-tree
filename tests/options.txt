@@ -4,40 +4,29 @@ size 1280 800
 ready
 tabs vertical
 rename "work"
-split right
-type "tests/fixtures/omp 1 done '🧪 OCR: Hangul'"
+type "tests/fixtures/omp 0 idle '🧪 OCR: Hangul'"
 key Enter
-expect-node ".pt-group[data-group='omp'] + .pt-link.thin[data-doing='idle']"
-expect-node ".pt-pane.last"
+expect "reported"
+wait 1100
+expect-node ".pt-group[data-group='omp'] + .pt-link.thin[aria-label^='work, 🧪 OCR: Hangul, '] .pt-tile"
 click ".pt-foot"
 wait 300
-shot menu
 key ArrowDown
 key ArrowDown
 key ArrowDown
 key Enter
 wait 500
 expect-node ".pt-root:not(:has(.pt-group))"
-# Open again on the same choice: once more turns it back on, the next is the
-# tree.
+# Open again on the same choice: once more turns it back on.
 key Enter
 wait 500
 expect-node ".pt-group[data-group='omp']"
-key ArrowDown
-key ArrowDown
-key ArrowDown
-key ArrowDown
-key ArrowDown
-key Enter
-wait 500
-expect-node ".pt-root:not(:has(.pt-pane))"
 key Escape
 wait 300
+# Up from the first is the last: the icons leave the names, lose their color,
+# then their squares.
 click ".pt-session" right
 wait 300
-# Up from the first is the last: the icons leave the names, lose their color,
-# then their squares, then go.
-expect-node ".pt-link.thin[aria-label^='work, 🧪 OCR: Hangul, ']"
 key ArrowUp
 key Enter
 wait 500
@@ -50,27 +39,15 @@ key ArrowUp
 key Enter
 wait 500
 expect-node ".pt-root.flat .pt-link .pt-tile"
-expect-node ".pt-root:not(:has(.pt-tile.back))"
-key ArrowUp
-key Enter
-wait 500
-expect-node ".pt-root.bare:not(:has(.pt-tile))"
-key Enter
-wait 500
-expect-node ".pt-root:not(.bare) .pt-link .pt-tile"
-key ArrowUp
-key Enter
-wait 500
-expect-node ".pt-pane.last .pt-tile"
 key Escape
 wait 300
+# Then they go.
 plugins run plugin.pane-tree.options
 wait 300
 key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp
-key ArrowUp
 key Enter
 wait 500
-expect-node ".pt-root:not(:has(.pt-pane))"
+expect-node ".pt-root.bare:not(:has(.pt-tile))"

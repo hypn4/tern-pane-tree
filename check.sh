@@ -16,6 +16,25 @@ if [ ! -x "$lsp" ]; then
 fi
 
 out=$(mktemp -d)
+# All of it takes some 7 seconds. After 10 something hangs, and that fails.
+deadline=$(($(date +%s) + 10))
+
+# play DIR SCENARIO...: runs them in a Tern without a window, with the copy of
+# the plugin in DIR. Once: `tern plugin test` repeats all of it in a second
+# theme, which changes nothing they look at.
+play() {
+	echo "plugins load \"$1\"" >"$out/load.txt"
+	shift
+	left=$((deadline - $(date +%s)))
+	if [ "$left" -gt 0 ] && perl -e 'alarm shift; exec @ARGV' "$left" \
+		tern shot "$@" --theme light --prelude "$out/load.txt" --out "$out/shots"; then
+		return
+	fi
+	if [ "$(date +%s)" -ge "$deadline" ]; then
+		echo "check.sh: not done after 10 seconds: something hangs" >&2
+	fi
+	return 1
+}
 
 # changed NAME FILE PATTERN REPLACEMENT: a copy of the plugin with that line
 # of it changed.
@@ -32,7 +51,7 @@ changed() {
 # Tern's own tabs come back and no error repeats.
 broken() {
 	changed "$@"
-	log=$(tern plugin test "$out/$1" tests/failures --out "$out/$1-shots" 2>&1) || {
+	log=$(play "$out/$1" tests/failures 2>&1) || {
 		echo "$log" >&2
 		exit 1
 	}
@@ -49,10 +68,10 @@ tern plugin types .tools >/dev/null
 "$lsp" analyze --platform=standard --definitions=@tern=.tools/tern.d.luau \
 	plugin/model.luau plugin/window.luau plugin/ui.luau
 luau tests/model.test.luau
-tern plugin test plugin tests --out "$out/shots"
+play "$PWD/plugin" tests
 changed "two hosts" window.luau 'hosts = cx.hosts:list(),' 'hosts = require(".\/two-hosts")(cx),'
 cp tests/hosts/two-hosts.luau "$out/two hosts/"
-tern plugin test "$out/two hosts" tests/hosts --out "$out/hosts-shots"
+play "$out/two hosts" tests/hosts
 broken "list crashes at once" ui.luau '	mount = function(ui, data)' '	mount = function(ui, data) error("broken")'
 broken "list crashes later" ui.luau 'update = render,' 'update = function() error("broken") end,'
 broken "no place for the list" window.luau 'slot = SLOT,' 'slot = "inline.lens", lens = "x", pane = 999999,'

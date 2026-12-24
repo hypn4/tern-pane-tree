@@ -3,8 +3,10 @@
 size 1280 800
 ready
 tabs vertical
-type "tests/fixtures/omp 60"
+type "tests/fixtures/omp 0 idle"
 key Enter
+expect "reported"
+wait 1100
 expect-node ".pt-root[lang='en'] .pt-group[data-group='omp']"
 expect-node ".pt-foot[title='Choose what the list shows']"
 locale ko-KR
@@ -13,7 +15,6 @@ expect-node ".pt-root[lang='ko'] .pt-group[data-group='omp']"
 expect-node ".pt-foot[title='목록에 무엇을 보여줄지 고릅니다']"
 click ".pt-foot"
 wait 300
-shot korean
 key Escape
 wait 300
 locale fr

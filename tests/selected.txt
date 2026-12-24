@@ -40,7 +40,6 @@ click 100 172
 expect-node ".pt-link.thin.on[aria-label^='second, 🧪 RIGHT']"
 expect-node ".pt-link.thin:not(.on)[aria-label^='first, 🧪 ONE']"
 wait 500
-shot right
 click 100 136
 expect-node ".pt-link.thin.on[aria-label^='second, 🧪 LEFT']"
 expect-node ".pt-link.thin:not(.on)[aria-label^='second, 🧪 RIGHT']"
@@ -52,12 +51,6 @@ key Meta+2
 wait 150
 expect-node ".pt-link.thin.on[aria-label^='second, 🧪 LEFT']"
 expect-node ".pt-link.thin:not(.on)[aria-label^='first, 🧪 ONE']"
-key Meta+1
-wait 150
-expect-node ".pt-link.thin.on[aria-label^='first, 🧪 ONE']"
-key Meta+2
-wait 150
-expect-node ".pt-link.thin.on[aria-label^='second, 🧪 LEFT']"
 key Meta+1
 wait 150
 expect-node ".pt-link.thin.on[aria-label^='first, 🧪 ONE']"

@@ -24,7 +24,6 @@ wheel 0 -2000
 wait 300
 wheel 0 150
 wait 300
-shot pinned
 # The host at the top folds, stays put and unfolds under the same pointer.
 click 60 69
 wait 700
@@ -46,7 +45,6 @@ wait 300
 move 120 200
 wheel 0 3000
 wait 300
-shot second
 click 217 75
 wait 700
 expect-node ".pt-host[data-host='PC'] ~ .pt-tab.on"
@@ -54,7 +52,6 @@ expect-node ".pt-host[data-host='PC'] ~ .pt-tab.on"
 # unfolds under one pointer too, and lets go once the pointer leaves.
 click 60 75
 wait 700
-shot last-folded
 expect-node ".pt-host[data-host='PC'] .pt-fold[aria-expanded='false']"
 click 60 75
 wait 700
@@ -65,4 +62,3 @@ wait 700
 move 120 200
 wait 700
 expect-node ".pt-root:not(.held)"
-shot last-left

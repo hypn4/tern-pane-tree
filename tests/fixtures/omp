@@ -1,9 +1,11 @@
 #!/bin/sh
 # Stands in for omp: reports a turn as omp does (OSC 7501), working for $1
 # seconds and then done, or $2: `idle`, or `blocked` on a question. $3 names its
-# session. Says `reported` once all that is out.
+# session. Says `started` and `reported` once those are out: a scenario expects
+# that and then lets time pass, which stands still while it waits for a node.
 [ -z "${3:-}" ] || printf '\033]0;%s\007' "$3"
 printf '\033]7501;state=working:app=omp\007'
+echo started
 sleep "$1"
 printf '\033]7501;state=%s:app=omp\007' "${2:-done}"
 echo reported
