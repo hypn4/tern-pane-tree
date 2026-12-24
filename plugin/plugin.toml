@@ -1,7 +1,7 @@
 schema = 1
 id = "pane-tree"
 name = "Pane Tree"
-version = "0.2.0"
+version = "0.3.0"
 description = "Side tabs as a tree: each split tab's panes, how long they have been working and what needs you."
 icon = "tabs-v"
 window = "window.luau"
