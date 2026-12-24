@@ -34,6 +34,15 @@
 	scroll-padding-top: var(--host);
 	scrollbar-width: none;
 }
+/* Without icons the names start at the edge, and a split tab's panes hang from
+   just inside it. */
+.pt-root.bare {
+	--deck: 14px;
+	--guide: calc(var(--lead) + 3px);
+}
+.pt-root.gray .pt-tile {
+	filter: grayscale(1);
+}
 /* Room for a host folded at the top to stay there under the pointer. */
 .pt-root.held::after {
 	content: '';

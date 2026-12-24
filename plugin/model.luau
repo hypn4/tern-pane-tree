@@ -124,6 +124,8 @@ model.OPTIONS = {
 	{ key = "omp_hosts", on = true },
 	{ key = "omp_states", on = true },
 	{ key = "tree", on = true },
+	{ key = "icons", on = true },
+	{ key = "icon_colors", on = true },
 } :: { Option }
 
 -- Every option's state, given the ones that were changed.
@@ -425,7 +427,10 @@ function model.rows(
 		local s = state[p.pane]
 		return s ~= nil and s ~= "exited" and (omp[p.pane] or command(p.program) == "omp")
 	end
-	local function icon(p: Pane): (string, string?)
+	local function icon(p: Pane): (string?, string?)
+		if not options.icons then
+			return nil, nil
+		end
 		local glyph = model.glyph(p.title)
 		if glyph then
 			return "tile-blank", glyph
@@ -489,7 +494,7 @@ function model.rows(
 			sub = nil
 		end
 
-		local front, glyph = "tile-shell", nil :: string?
+		local front: string?, glyph: string? = if options.icons then "tile-shell" else nil, nil
 		if lead then
 			front, glyph = icon(lead)
 		end

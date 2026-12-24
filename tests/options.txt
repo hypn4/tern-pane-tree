@@ -34,14 +34,28 @@ key Escape
 wait 300
 click ".pt-session" right
 wait 300
+# Up from the first is the last: the icons lose their color, then go.
 key ArrowUp
 key Enter
 wait 500
-expect-node ".pt-pane.last"
+expect-node ".pt-root.gray .pt-link .pt-tile"
+key ArrowUp
+key Enter
+wait 500
+expect-node ".pt-root.bare:not(:has(.pt-tile))"
+key Enter
+wait 500
+expect-node ".pt-root:not(.bare) .pt-link .pt-tile"
+key ArrowUp
+key Enter
+wait 500
+expect-node ".pt-pane.last .pt-tile"
 key Escape
 wait 300
 plugins run plugin.pane-tree.options
 wait 300
+key ArrowUp
+key ArrowUp
 key ArrowUp
 key Enter
 wait 500

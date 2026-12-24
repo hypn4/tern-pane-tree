@@ -278,11 +278,13 @@ function draw.tab(root, row)
 		motion = MOTION,
 		on = row_events(row),
 	})
-	local deck = kit.el(tab, "deck", "span", { class = if row.back then "pt-deck two" else "pt-deck" })
-	if row.back then
-		tile(deck, "back", row.back, row.back_glyph, "pt-tile back")
+	if row.icon then
+		local deck = kit.el(tab, "deck", "span", { class = if row.back then "pt-deck two" else "pt-deck" })
+		if row.back then
+			tile(deck, "back", row.back, row.back_glyph, "pt-tile back")
+		end
+		tile(deck, "front", row.icon, row.glyph, "pt-tile")
 	end
-	tile(deck, "front", row.icon, row.glyph, "pt-tile")
 	local text = kit.el(tab, "text", "span", { class = "pt-text" })
 	kit.el(text, "title", "span", { class = "pt-title", text = row.title })
 	if not row.thin then
@@ -314,7 +316,9 @@ function draw.pane(root, row)
 		motion = MOTION,
 		on = row_events(row),
 	})
-	tile(pane, "icon", row.icon, row.glyph, "pt-tile")
+	if row.icon then
+		tile(pane, "icon", row.icon, row.glyph, "pt-tile")
+	end
 	kit.el(pane, "title", "span", { class = "pt-title", text = row.title })
 	status(pane, row)
 end
@@ -335,7 +339,7 @@ function render(ui, data)
 	end
 	view.render(ui, "", nil, function(top)
 		local root = kit.el(top, "root", "div", {
-			class = if held then "pt-root held" else "pt-root",
+			class = "pt-root" .. data.look .. (if held then " held" else ""),
 			lang = data.text.lang,
 			role = "navigation",
 			["aria-label"] = "Tabs",

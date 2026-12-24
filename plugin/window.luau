@@ -68,6 +68,7 @@ local function contents(cx: WindowCx): any
 	end
 	return {
 		rows = tern.json.array(rows),
+		look = (if states.icons then "" else " bare") .. (if states.icon_colors then "" else " gray"),
 		options = options,
 		asked = asked,
 		text = { lang = t("lang"), button = t("button"), hint = t("hint") },

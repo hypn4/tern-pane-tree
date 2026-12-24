@@ -622,6 +622,8 @@ do -- a session's own icon goes on a blank tile, in front and behind
 	eq("front", by.t10.icon .. by.t10.glyph, "tile-blank🧪")
 	eq("behind", by.t10.back .. by.t10.back_glyph, "tile-blank\u{f0e7}")
 	eq("pane", by.p1.icon .. by.p1.glyph, "tile-blank🧪")
+	_, by = rows(model.memory(), snap(0, { tab(10, 1) }, panes), nil, { icons = false })
+	eq("no icons", `{by.t10.icon} {by.t10.glyph} {by.t10.back} {by.t10.back_glyph} {by.p1.icon} {by.p1.glyph}`, "nil nil nil nil nil nil")
 	eq("the title keeps it", by.p1.title, "🧪 FLAKY: Fix")
 end
 
