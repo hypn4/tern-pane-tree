@@ -66,6 +66,34 @@ Click **List options** at the foot of the list, or right-click a heading. The me
 
 When Tern's language is Korean, the group headings and the list options are in Korean. Everything else is in English.
 
+### What does each option change?
+
+The pictures in each table show the same tabs, with only the named options changed.
+
+**Open omps** can leave out each detail on its own:
+
+| Default | Tab name off | Host off | State off |
+| --- | --- | --- | --- |
+| <img src="assets/options/omps-default.png" width="180" alt="Four omp rows, each with its session's name, its tab and host underneath, and its state at the end."> | <img src="assets/options/omps-no-tab.png" width="180" alt="The same rows with only the host underneath."> | <img src="assets/options/omps-no-host.png" width="180" alt="The same rows with only the tab name underneath."> | <img src="assets/options/omps-no-state.png" width="180" alt="The same rows without waiting, idle or a running time at the end."> |
+
+**Icons** can lose their color or their square, or go altogether:
+
+| Default | Color off | Background off |
+| --- | --- | --- |
+| <img src="assets/options/icons-default.png" width="230" alt="Rows with icons on white, gray and blue squares. The sessions' names start with the same icon again."> | <img src="assets/options/icons-gray.png" width="230" alt="The same rows, with the blue square turned gray."> | <img src="assets/options/icons-no-background.png" width="230" alt="The same rows, with plain icons in the color of the text and no squares."> |
+| **In names off** | **Background and in names off** | **Icons off** |
+| <img src="assets/options/icons-not-in-names.png" width="230" alt="The same rows with their squares. The names start with a word, and more of each fits."> | <img src="assets/options/icons-plain.png" width="230" alt="One plain icon at the start of each row, and none in the names."> | <img src="assets/options/icons-off.png" width="230" alt="Rows that start with the name. The icon inside a session's name is still there."> |
+
+> [!TIP]
+> To remove every icon, turn off both **Icons** and **Icons: in names**.
+
+Two options add rows or take them away:
+
+| Option | Off | On |
+| --- | --- | --- |
+| Working: builds and servers too | <img src="assets/options/working-agents.png" width="230" alt="The Working group with one coding agent."> | <img src="assets/options/working-all.png" width="230" alt="The Working group with a dev server above the agent."> |
+| Panes of split tabs | <img src="assets/options/panes-off.png" width="230" alt="A split tab on one row, with the waiting badge of one of its panes."> | <img src="assets/options/panes-on.png" width="230" alt="The same tab with its two panes underneath, each with its own status."> |
+
 ## How do I update or remove it?
 
 Tern doesn't update plugins by itself. Install it again with `--force` to replace your copy with the latest version:
