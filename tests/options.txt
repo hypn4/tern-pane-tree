@@ -1,0 +1,47 @@
+# The menu at the foot turns parts of the list on and off, stays open for the
+# next choice, and opens from a heading and the palette command too.
+size 1280 800
+ready
+tabs vertical
+rename "work"
+split right
+type "tests/fixtures/omp 1"
+key Enter
+expect-node ".pt-group[data-group='omp'] + .pt-link.thin[data-doing='idle']"
+expect-node ".pt-pane.last"
+click ".pt-foot"
+wait 300
+shot menu
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+wait 500
+expect-node ".pt-root:not(:has(.pt-group))"
+# Open again on the same choice: once more turns it back on, the next is the
+# tree.
+key Enter
+wait 500
+expect-node ".pt-group[data-group='omp']"
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+wait 500
+expect-node ".pt-root:not(:has(.pt-pane))"
+key Escape
+wait 300
+click ".pt-session" right
+wait 300
+key ArrowUp
+key Enter
+wait 500
+expect-node ".pt-pane.last"
+key Escape
+wait 300
+plugins run plugin.pane-tree.options
+wait 300
+key ArrowUp
+key Enter
+wait 500
+expect-node ".pt-root:not(:has(.pt-pane))"

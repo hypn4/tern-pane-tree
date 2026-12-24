@@ -1,0 +1,47 @@
+# An omp turn in a split tab: a link under Working while it works, one under
+# Needs you when it is done, gone from there once seen. Its tab never leaves its
+# place.
+size 1280 800
+ready
+tabs vertical
+rename "work"
+split right
+type "tests/fixtures/omp 1"
+key Enter
+expect-node ".pt-group[data-group='work'] + .pt-link .pt-time"
+expect-node ".pt-group[data-group='omp'] + .pt-link.thin[data-doing='working'] .pt-time"
+expect-node ".pt-pane.last .pt-time"
+tab new
+rename "elsewhere"
+wait 1100
+expect-node ".pt-tab.on[aria-label='elsewhere']"
+shot working
+expect-node ".pt-group[data-group='need'] + .pt-link .pt-badge[data-tone='done']"
+wait 300
+expect-node ".pt-root:not(:has(.pt-group[data-group='work']))"
+expect-node ".pt-session + .pt-tab[aria-label='work']"
+expect-node ".pt-pane.last .pt-badge[data-tone='done']"
+shot done
+click ".pt-group .pt-fold"
+wait 300
+expect-node ".pt-group .pt-fold[aria-expanded='false']"
+expect-node ".pt-root:not(:has(.pt-link:not(.thin)))"
+click ".pt-group .pt-fold"
+wait 300
+click ".pt-link"
+wait 1100
+expect-node ".pt-tab.on[aria-label='work']"
+expect-node ".pt-root:not(:has(.pt-group[data-group='need'], .pt-badge))"
+# Among the open omps it stays all along.
+expect-node ".pt-group[data-group='omp'] + .pt-link.thin[data-doing='idle'] .pt-idle"
+# Until it quits.
+key ctrl+c
+wait 1100
+expect-node ".pt-root:not(:has(.pt-group))"
+# A bell says nothing about how work ended.
+click ".pt-tab[aria-label='elsewhere']"
+expect-node ".pt-tab.on[aria-label='elsewhere']"
+alert bell
+tab new
+wait 1100
+expect-node ".pt-group[data-group='need'] + .pt-link .pt-badge[data-tone='alert']"

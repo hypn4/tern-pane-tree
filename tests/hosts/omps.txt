@@ -1,0 +1,49 @@
+# Every open omp says on its row which host it runs on and what it is doing,
+# and the menu turns the two off one by one.
+size 1280 800
+ready
+tabs vertical
+rename "resting"
+type "tests/fixtures/omp 0 idle"
+key Enter
+tab new
+rename "busy"
+type "tests/fixtures/omp 60"
+key Enter
+session new "Default"
+rename "asking"
+type "tests/fixtures/omp 0 blocked"
+key Enter
+expect "reported"
+wait 1100
+# The one at work is under both headings.
+expect-node ".pt-group[data-group='work'] + .pt-link:not(.thin)"
+expect-node ".pt-link.thin[aria-label='resting, macOS, idle'] .pt-idle"
+expect-node ".pt-link.thin[aria-label^='busy, macOS, working '] .pt-time"
+expect-node ".pt-link.thin[aria-label='asking, PC, waiting'] .pt-badge[data-tone='waiting']"
+expect-node ".pt-link.thin .pt-sub"
+shot both
+click ".pt-foot"
+wait 300
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+wait 500
+expect-node ".pt-root:not(:has(.pt-link.thin .pt-sub))"
+expect-node ".pt-link.thin[aria-label='resting, idle'] .pt-idle"
+shot no-hosts
+key Enter
+wait 500
+expect-node ".pt-link.thin .pt-sub"
+key ArrowDown
+key Enter
+wait 500
+expect-node ".pt-link.thin[aria-label='asking, PC'] .pt-sub"
+expect-node ".pt-root:not(:has(.pt-link.thin :is(.pt-idle, .pt-time, .pt-badge)))"
+shot no-states
+key Enter
+wait 500
+expect-node ".pt-link.thin .pt-idle"
+key Escape

@@ -1,0 +1,35 @@
+# Rename and close from a row's menu. Idle shells close at once; a tab with
+# work in it asks first, and Cancel keeps it.
+size 1280 800
+ready
+tabs vertical
+confirm-close never
+rename "one"
+wait 1100
+tab new
+rename "two"
+wait 1100
+expect-node ".pt-tab.on[aria-label='two']"
+click ".pt-tab[aria-label='one']" right
+key Enter
+wait 300
+type "작업"
+key Enter
+wait 1100
+expect-node ".pt-tab[aria-label='작업']"
+click ".pt-tab[aria-label='작업']" right
+key ArrowDown
+key Enter
+wait 1100
+expect-node ".pt-root:not(:has([aria-label='작업']))"
+type "sleep 60"
+key Enter
+expect-node ".pt-tab.on .pt-time"
+click ".pt-tab.on" right
+key ArrowDown
+key Enter
+wait 300
+shot confirm
+key Escape
+wait 300
+expect-node ".pt-tab.on .pt-time"

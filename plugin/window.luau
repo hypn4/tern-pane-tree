@@ -1,0 +1,296 @@
+--!strict
+-- The window half: reads Tern's tabs, panes and agents, keeps the list's
+-- rows current and carries out what is clicked in it.
+
+local model = require("./model")
+
+local MOUNT = "list"
+-- `sidebar.column` (stencil-hq/tern#524) replaces the native list by itself:
+-- once Tern ships it, name it here and delete hide-native.css.
+local SLOT = "sidebar.panel"
+-- Renames, reorders, seen alerts and host states have no event; this look
+-- finds them, and moves the clocks.
+local LOOK_MS = 1000
+-- Tern hands its events over when something wakes the plugins, and showing
+-- another tab by key wakes nothing: this timer does, so the list follows at once.
+local BEAT_MS = 100
+
+-- A text of locales/ in Tern's language, or in English.
+local t = tern.i18n.t
+
+local HOME = tern.getenv(if tern.runtime.os == "windows" then "USERPROFILE" else "HOME")
+
+local memory = model.memory()
+local folded: { [string]: boolean } = tern.kv.get("folded") or {}
+-- The options set away from how they start, and how often the command asked
+-- for their menu, which the list opens.
+local changed: { [string]: boolean } = tern.kv.get("options") or {}
+local asked = 0
+-- Whether the list is in the sidebar, and the timer that keeps it current.
+local mounted = false
+local timer: TimerHandle? = nil
+local beats = 0
+-- The rows last sent, as JSON: an unchanged list sends nothing.
+local sent = ""
+
+local function snapshot(cx: WindowCx): any
+	local tabs = cx.session:tabs()
+	local layouts = {}
+	for _, tab in tabs do
+		layouts[tab.id] = cx.session:layout(tab.id)
+	end
+	return {
+		now = tern.now(),
+		home = HOME,
+		sessions = cx.session:sessions(),
+		tabs = tabs,
+		panes = cx.session:panes(),
+		agents = cx.agents:list(),
+		layouts = layouts,
+		hosts = cx.hosts:list(),
+	}
+end
+
+-- What the list draws.
+local function contents(cx: WindowCx): any
+	local snap = snapshot(cx)
+	model.observe(memory, snap)
+	local states = model.options(changed)
+	local options = {}
+	for i, option in model.OPTIONS do
+		options[i] = { id = i, label = t("option." .. option.key), on = states[option.key] }
+	end
+	local rows = model.rows(memory, snap, folded, changed)
+	for _, row in rows do
+		if row.kind == "group" then
+			row.title = t("group." .. row.title)
+		end
+	end
+	return {
+		rows = tern.json.array(rows),
+		options = options,
+		asked = asked,
+		text = { lang = t("lang"), button = t("button"), hint = t("hint") },
+	}
+end
+
+local function look(cx: WindowCx)
+	if not mounted then
+		return
+	end
+	local list = contents(cx)
+	local text = tern.json.encode(list)
+	if text ~= sent then
+		sent = text
+		tern.ui.update(MOUNT, list)
+	end
+end
+
+-- --------------------------------------------------------------- the clicks
+
+local function tab_info(cx: WindowCx, id: number): TabInfo?
+	for _, tab in cx.session:tabs() do
+		if tab.id == id then
+			return tab
+		end
+	end
+	return nil
+end
+
+local function rename(cx: WindowCx, id: number)
+	local tab = tab_info(cx, id)
+	if tab == nil then
+		return
+	end
+	cx:prompt({ value = tab.name or tab.title, placeholder = "Tab name", icon = "pen", action = "rename" })
+		:next(function(text: string?, _err: any, cx: WindowCx?)
+			-- The tab can close while the field is open.
+			if text and cx and tab_info(cx, id) then
+				cx.layout:name_tab(id, text)
+				look(cx)
+			end
+		end)
+end
+
+local function retry(cx: WindowCx, id: number)
+	for _, host in cx.hosts:list() do
+		if host.id == id and host.address then
+			-- Adding a host the window already has connects it again.
+			cx.hosts:add(host.address):next(function(_host: any, err: any, cx: WindowCx?)
+				if err and cx then
+					cx:toast("error", `Could not reconnect to {host.name}`, tostring(err))
+				end
+			end)
+		end
+	end
+end
+
+-- What the list sends, by event name, with the id of the row it is about.
+-- The list can be a moment old, so every id is looked up first.
+local actions: { [string]: (cx: WindowCx, id: number) -> () } = {
+	tab = function(cx, id)
+		local tab = tab_info(cx, id)
+		if tab then
+			cx.layout:focus(tab.pane)
+		end
+	end,
+	pane = function(cx, id)
+		if cx.session:pane(id) then
+			cx.layout:focus(id)
+		end
+	end,
+	fold = function(_cx, id)
+		local key = tostring(id)
+		folded[key] = if folded[key] then nil else true
+		tern.kv.set("folded", folded)
+	end,
+	option = function(_cx, id)
+		local option = model.OPTIONS[id]
+		if option then
+			local on = not model.options(changed)[option.key]
+			changed[option.key] = if on == option.on then nil else on
+			tern.kv.set("options", changed)
+		end
+	end,
+	new = function(cx, id)
+		for _, session in cx.session:sessions() do
+			if session.id == id then
+				if not session.current then
+					cx.sessions:switch(id)
+				end
+				cx.layout:new_tab()
+				return
+			end
+		end
+	end,
+	rename = rename,
+	["close-pane"] = function(cx, id)
+		if cx.session:pane(id) then
+			cx.layout:close(id)
+		end
+	end,
+	["close-tab"] = function(cx, id)
+		for _, pane in cx.session:panes() do
+			if pane.tab == id then
+				cx.layout:close(pane.pane)
+			end
+		end
+	end,
+	retry = retry,
+}
+
+-- ---------------------------------------------------------------- the mount
+
+local function tick(cx: WindowCx?)
+	timer = tern.timer(BEAT_MS, tick)
+	beats += 1
+	if cx and beats * BEAT_MS >= LOOK_MS then
+		beats = 0
+		look(cx)
+	end
+end
+
+local function rest()
+	mounted = false
+	if timer then
+		timer:cancel()
+		timer = nil
+	end
+end
+
+local function start(cx: WindowCx)
+	-- What ran while the list was away started at a time it can't know.
+	memory = model.memory()
+	local list = contents(cx)
+	sent = tern.json.encode(list)
+	tern.ui.mount(MOUNT, {
+		slot = SLOT,
+		model = list,
+		event = function(ev, cx)
+			local act, id = actions[ev.ev], tonumber(ev.value)
+			if act and id then
+				act(cx, id)
+				look(cx)
+			end
+		end,
+		-- Tern refused the mount or took it down, and shows its own tabs. The
+		-- choice stands: the command, or the next window, tries again.
+		closed = function(reason, err, cx: WindowCx?)
+			rest()
+			if cx then
+				cx:toast("error", "Pane Tree could not stay in the sidebar", tostring(err or reason))
+			end
+		end,
+	})
+	mounted = true
+	timer = tern.timer(BEAT_MS, tick)
+end
+
+tern.command({
+	id = "toggle",
+	title = "Switch between Pane Tree and Tern's side tabs",
+	icon = "tabs-v",
+	keys = { if tern.runtime.os == "macos" then "ctrl+cmd+s" else "ctrl+alt+shift+z" },
+	run = function(cx)
+		if mounted then
+			rest()
+			tern.ui.unmount(MOUNT)
+		else
+			start(cx)
+		end
+		tern.kv.set("off", if mounted then nil else true)
+	end,
+})
+
+-- Again whenever the language changes: that replaces its title.
+local function options_command()
+	tern.command({
+		id = "options",
+		title = t("command"),
+		icon = "sliders",
+		available = function()
+			return mounted
+		end,
+		run = function(cx)
+			asked += 1
+			look(cx)
+		end,
+	})
+end
+options_command()
+
+-- `tern.on` typed for the window events used here: its overloads in
+-- tern.d.luau don't match a handler with typed parameters.
+local on = (tern.on :: any) :: (name: string, fn: (ev: any, cx: WindowCx) -> ()) -> ()
+
+on("locale", function(_ev, cx)
+	options_command()
+	look(cx)
+end)
+on("pane_created", function(ev, cx)
+	model.created(memory, ev.pane)
+	look(cx)
+end)
+on("agent_finished", function(ev, cx)
+	-- `exited` says nothing of how: a crash is no finish.
+	local pane = cx.session:pane(ev.pane)
+	local failed = ev.result == "failed" or (pane ~= nil and (pane.exited or 0) ~= 0)
+	model.finished(memory, ev.pane, if failed then "failed" else "done", tern.now())
+	look(cx)
+end)
+on("command_finished", function(ev, cx)
+	model.finished(memory, ev.pane, if ev.status == 0 then "done" else "failed", tern.now())
+	look(cx)
+end)
+for _, name in { "focus", "pane_closed", "tab_created", "tab_closed", "command_started", "agent_state", "session_ended" } do
+	on(name, function(_ev, cx)
+		look(cx)
+	end)
+end
+
+-- A plugin loads before the window can be read; the first timer has a `cx`.
+tern.timer(0, function(cx)
+	if cx and tern.kv.get("off") ~= true then
+		start(cx)
+	end
+end)

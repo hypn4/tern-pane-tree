@@ -1,0 +1,22 @@
+# The texts follow Tern's language, also while the list is open: Korean, and
+# English for any other.
+size 1280 800
+ready
+tabs vertical
+type "tests/fixtures/omp 60"
+key Enter
+expect-node ".pt-root[lang='en'] .pt-group[data-group='omp']"
+expect-node ".pt-foot[title='Choose what the list shows']"
+locale ko-KR
+wait 150
+expect-node ".pt-root[lang='ko'] .pt-group[data-group='omp']"
+expect-node ".pt-foot[title='목록에 무엇을 보여줄지 고릅니다']"
+click ".pt-foot"
+wait 300
+shot korean
+key Escape
+wait 300
+locale fr
+wait 150
+expect-node ".pt-root[lang='en']"
+expect-node ".pt-foot[title='Choose what the list shows']"

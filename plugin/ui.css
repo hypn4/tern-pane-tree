@@ -1,0 +1,440 @@
+/* The phone app's tab drawer, at the side tabs' scale. Scoped to this
+   plugin's mount. Only theme variables Tern documents as stable. */
+:scope {
+	/* A row's leading edge, its icon and the room to its words; a split tab's
+	   panes hang from the icon's middle and start under the words. */
+	--lead: 8px;
+	--deck: 20px;
+	--tile: 17px;
+	--gap: 8px;
+	--guide: calc(var(--lead) + var(--tile) / 2);
+	/* A host's heading, the line above it included. */
+	--host: 38px;
+	font-family: var(--sans);
+	color: var(--t1);
+}
+:scope,
+:scope > * {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+/* The parts scroll, right inside it: Tern keeps the part you look at in place
+   when links come and go above it. */
+.pt-root {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 4px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	/* The shown tab comes to rest below a host at the top, not under it. */
+	scroll-padding-top: var(--host);
+	scrollbar-width: none;
+}
+/* Room for a host folded at the top to stay there under the pointer. */
+.pt-root.held::after {
+	content: '';
+	flex: none;
+	height: 100%;
+}
+.pt-part {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	> * {
+		flex: none;
+	}
+}
+.pt-icon,
+.pt-icon svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.pt-name,
+.pt-title,
+.pt-sub {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ---------- groups, hosts and sessions: what is under them, and its fold
+   and `+` */
+.pt-group,
+.pt-host,
+.pt-session {
+	display: flex;
+	align-items: center;
+	height: 30px;
+	margin-top: 6px;
+	font-size: 13px;
+	color: var(--t3);
+	.pt-name {
+		min-width: 0;
+		font-weight: 600;
+	}
+}
+.pt-group,
+.pt-host,
+.pt-session.on {
+	color: var(--t1);
+}
+/* Korean falls back to a face without the 600 the Latin beside it has. */
+[lang='ko'] .pt-group .pt-name {
+	font-weight: 500;
+}
+/* The line above what is under it: clear of the last row's card, and a little
+   off the name. A window's only host has no heading, so its first session
+   draws the line below the links. */
+.pt-host,
+.pt-part + .pt-part > .pt-session:first-child {
+	height: var(--host);
+	margin-top: 14px;
+	padding-top: 6px;
+	border-top: 1px solid var(--l2);
+}
+.pt-session.nested {
+	padding-left: 15px;
+	margin-top: 0;
+}
+/* A host stays at the top while its tabs scroll under it, so it takes the
+   sidebar's color without the transparency glass windows give it. */
+.pt-host {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: rgb(from var(--bg-2) r g b / 1);
+}
+/* Nothing is above the first heading. */
+.pt-part:first-child > :first-child {
+	margin-top: 0;
+	&.pt-host {
+		height: calc(var(--host) - 6px);
+		padding-top: 0;
+		border-top-color: transparent;
+	}
+}
+/* Where the list scrolls to for the host itself to rest at the top: this
+   lies where the padding for tabs would put it. */
+.pt-rest {
+	position: absolute;
+	top: calc(var(--host) - 1px);
+	left: 0;
+	width: 1px;
+	height: 1px;
+}
+.pt-fold {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 100%;
+	padding: 0 var(--lead);
+	text-align: left;
+	color: inherit;
+	&[aria-expanded='false'] .pt-chev {
+		margin-top: 4px;
+		transform: rotate(-90deg);
+	}
+}
+.pt-dot {
+	flex: none;
+	width: 7px;
+	height: 7px;
+	margin-right: 2px;
+	border-radius: 50%;
+	background: var(--warn);
+	[data-state='connected'] & {
+		background: var(--ok);
+	}
+	[data-state='failed'] & {
+		background: var(--bad);
+	}
+}
+.pt-own {
+	flex: 0 1 auto;
+	min-width: 24px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--t2);
+}
+.pt-state {
+	flex: none;
+	font-size: 11px;
+	color: var(--warn);
+	[data-state='failed'] & {
+		color: var(--bad);
+	}
+}
+.pt-count {
+	flex: none;
+	font-size: 12px;
+	color: var(--t3);
+}
+.pt-chev {
+	flex: none;
+	display: block;
+	width: 11px;
+	height: 11px;
+	margin-top: -3px;
+	color: var(--t3);
+	transition: transform 0.15s ease-out;
+}
+.pt-add {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	padding: 5px;
+	border-radius: 6px;
+	color: var(--t3);
+	&:hover {
+		color: var(--t1);
+		background: var(--fill-2);
+	}
+}
+.pt-retry {
+	flex: none;
+	height: 20px;
+	margin-right: 4px;
+	padding: 0 8px;
+	border-radius: 6px;
+	font-size: 11px;
+	color: var(--t1);
+	background: var(--fill-2);
+	&:hover {
+		background: var(--fill-4);
+	}
+}
+
+/* ---------- a tab, or a link to a pane: its icon, its name over where it is,
+   its status */
+.pt-tab,
+.pt-link {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--gap);
+	width: 100%;
+	height: 46px;
+	padding: 0 8px 0 var(--lead);
+	border-radius: 8px;
+	text-align: left;
+	color: var(--t1);
+	&:hover {
+		background: var(--fill-2);
+	}
+	&.on {
+		background: var(--sel-bg);
+		box-shadow: var(--sel-shadow);
+		.pt-title {
+			font-weight: 550;
+		}
+	}
+}
+.pt-text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+.pt-title {
+	font-size: 13px;
+	line-height: 17px;
+}
+.pt-sub {
+	font-size: 11px;
+	line-height: 14px;
+	color: var(--t3);
+}
+.pt-tile {
+	--size: 13px;
+	flex: none;
+	position: relative;
+	display: block;
+	width: var(--size);
+	height: var(--size);
+}
+/* A session's own icon on the blank tile, which is white in every theme: so
+   is its ink black, as Tern draws it. */
+.pt-glyph {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	font-size: calc(var(--size) * 0.62);
+	line-height: 1;
+	color: #000;
+}
+.pt-deck {
+	flex: none;
+	position: relative;
+	width: var(--deck);
+	height: var(--tile);
+	.pt-tile {
+		--size: var(--tile);
+		position: absolute;
+		inset: 0 auto auto 0;
+	}
+	.pt-tile.back {
+		--size: calc(var(--tile) - 4px);
+		inset: 2px 0 auto auto;
+		opacity: 0.6;
+	}
+}
+
+/* An open omp: small, as there can be many. Its host goes under its title,
+   which keeps the row's width. */
+.pt-link.thin {
+	height: auto;
+	min-height: 30px;
+	padding-block: 4px;
+	.pt-text {
+		gap: 0;
+	}
+	.pt-title {
+		font-size: 12px;
+		line-height: 16px;
+	}
+	.pt-sub {
+		font-size: 10px;
+		line-height: 12px;
+	}
+	.pt-deck {
+		--tile: 13px;
+		--deck: 20px;
+	}
+}
+
+/* ---------- what the list shows, chosen at its foot */
+.pt-foot {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 28px;
+	padding: 0 var(--lead);
+	border-radius: 8px;
+	font-size: 12px;
+	text-align: left;
+	color: var(--t3);
+	&:hover {
+		color: var(--t1);
+		background: var(--fill-2);
+	}
+}
+.pt-foot-icon {
+	flex: none;
+	width: 13px;
+	height: 13px;
+}
+
+/* ---------- a split tab's panes, on a guide: ├ into each, └ into the last */
+.pt-pane {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	width: 100%;
+	height: 28px;
+	padding: 0 8px 0 calc(var(--lead) + var(--deck) + var(--gap));
+	border-radius: 8px;
+	text-align: left;
+	color: var(--t2);
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		left: var(--guide);
+		background: var(--fill-4);
+	}
+	&::before {
+		top: 0;
+		bottom: 0;
+		width: 1px;
+	}
+	&.last::before {
+		bottom: 50%;
+	}
+	&::after {
+		top: 50%;
+		width: 14px;
+		height: 1px;
+	}
+	.pt-title {
+		flex: 1;
+		min-width: 0;
+		font-size: 12px;
+	}
+	&:hover {
+		color: var(--t1);
+		background: var(--fill-2);
+	}
+	&.on {
+		color: var(--t1);
+		.pt-title {
+			font-weight: 600;
+		}
+	}
+}
+
+/* ---------- status */
+.pt-badge {
+	--tone: var(--ok);
+	&[data-tone='failed'] {
+		--tone: var(--bad);
+	}
+	&[data-tone='waiting'] {
+		--tone: var(--ink-pen);
+	}
+	&[data-tone='alert'] {
+		--tone: var(--warn);
+	}
+	flex: none;
+	height: 18px;
+	padding: 0 7px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 18px;
+	color: var(--tone);
+	background: color-mix(in srgb, var(--tone) 12%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 30%, transparent);
+}
+.pt-time {
+	flex: none;
+	font-size: 11px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	color: var(--live);
+}
+.pt-idle {
+	flex: none;
+	font-size: 11px;
+	color: var(--t3);
+}
+/* Working or idle by its dot as well: full, or just a ring. */
+.pt-link[data-doing] {
+	.pt-time::before,
+	.pt-idle::before {
+		content: '';
+		display: inline-block;
+		width: 6px;
+		height: 6px;
+		margin-right: 4px;
+		border-radius: 50%;
+		vertical-align: 1px;
+		box-shadow: inset 0 0 0 1px currentColor;
+	}
+	.pt-time::before {
+		background: currentColor;
+	}
+}

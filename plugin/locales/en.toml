@@ -1,0 +1,19 @@
+# The language these texts are in.
+lang = "en"
+command = "Pane Tree list options…"
+button = "List options"
+hint = "Choose what the list shows"
+
+[group]
+need = "Needs you"
+work = "Working"
+omp = "Open omps"
+
+[option]
+needs = "Needs you"
+works = "Working"
+commands = "Working: builds and servers too"
+omps = "Open omps"
+omp_hosts = "Open omps: host"
+omp_states = "Open omps: state"
+tree = "Panes of split tabs"

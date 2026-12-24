@@ -1,0 +1,68 @@
+# With two hosts, one line stands for a host and its only session. It stays at
+# the top while its tabs scroll under it, and takes clicks there: the first at
+# y 52-84, the next, with the space under its line, at y 52-90.
+size 1280 460
+ready
+tabs vertical
+tab new
+tab new
+tab new
+tab new
+tab new
+session new "Default"
+tab new
+tab new
+tab new
+tab new
+tab new
+rename "last"
+wait 1100
+expect-node ".pt-root:not(:has(.pt-session))"
+expect-node ".pt-host[data-host='PC'] .pt-add"
+move 120 300
+wheel 0 -2000
+wait 300
+wheel 0 150
+wait 300
+shot pinned
+# The host at the top folds, stays put and unfolds under the same pointer.
+click 60 69
+wait 700
+expect-node ".pt-host[data-host='macOS'] .pt-fold[aria-expanded='false']"
+expect-node ".pt-host[data-host='PC'] .pt-fold[aria-expanded='true']"
+click 60 69
+wait 700
+expect-node ".pt-host[data-host='macOS'] .pt-fold[aria-expanded='true']"
+# Its `+` opens a tab there: the shown tab leaves the other host.
+expect-node ".pt-host[data-host='PC'] ~ .pt-tab.on"
+wheel 0 150
+wait 300
+click 217 69
+wait 700
+expect-node ".pt-root:not(:has(.pt-host[data-host='PC'] ~ .pt-tab.on))"
+# So does the second host's, in a window its tabs fill.
+size 1280 300
+wait 300
+move 120 200
+wheel 0 3000
+wait 300
+shot second
+click 217 75
+wait 700
+expect-node ".pt-host[data-host='PC'] ~ .pt-tab.on"
+# The last host has nothing under it to hold the list there, yet it folds and
+# unfolds under one pointer too, and lets go once the pointer leaves.
+click 60 75
+wait 700
+shot last-folded
+expect-node ".pt-host[data-host='PC'] .pt-fold[aria-expanded='false']"
+click 60 75
+wait 700
+expect-node ".pt-host[data-host='PC'] .pt-fold[aria-expanded='true']"
+expect-node ".pt-host[data-host='macOS'] .pt-fold[aria-expanded='true']"
+click 60 75
+wait 700
+move 120 200
+wait 700
+expect-node ".pt-root:not(.held)"
+shot last-left

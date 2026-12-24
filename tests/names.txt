@@ -1,0 +1,15 @@
+# Long and Korean names stay on one line; floats end the tree, parked panes
+# leave it.
+size 1280 800
+ready
+tabs vertical
+rename "한글 탭 이름이 아주 길어서 한 줄에 다 들어가지 않는 경우에도 잘려서 보여야 한다"
+wait 1100
+expect-node ".pt-tab.on[aria-label^='한글']"
+split right
+split down
+expect-node ".pt-pane:nth-child(5).last"
+park
+wait 1100
+expect-node ".pt-pane:nth-child(4).last"
+shot names

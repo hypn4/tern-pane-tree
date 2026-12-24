@@ -1,0 +1,11 @@
+# check.sh runs this against copies whose list cannot be drawn: Tern's own
+# tabs are there and take clicks.
+size 1280 800
+ready
+tabs vertical
+rename "one"
+wait 1100
+rename "two"
+wait 1100
+expect-node "#sidebar:not(:has(.pt-root))"
+click "#sidebar .tn-vt .nav-row"

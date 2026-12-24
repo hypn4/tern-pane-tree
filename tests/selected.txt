@@ -1,0 +1,63 @@
+# The open omp you are in is marked among the others, only that one, and the
+# mark moves with you: clicks on rows, panes and tabs, and keys.
+size 1280 300
+ready
+tabs vertical
+rename "first"
+type "tests/fixtures/omp 0 idle '🧪 ONE: first'"
+key Enter
+expect "reported"
+wait 1100
+expect-node ".pt-link.thin.on[aria-current='true'][aria-label='🧪 ONE: first, idle']"
+tab new
+expect-node ".pt-root:not(:has(.pt-link.on))"
+rename "second"
+split right
+type "tests/fixtures/omp 0 idle '🧪 RIGHT: second'"
+key Enter
+expect "reported"
+wait 1100
+expect-node ".pt-link.thin.on[aria-label='🧪 RIGHT: second, idle']"
+# The other pane of the split, with an omp of its own.
+click ".pt-pane:not(.last)"
+expect-node ".pt-root:not(:has(.pt-link.on))"
+type "tests/fixtures/omp 0 idle '🧪 LEFT: second'"
+key Enter
+expect "reported"
+wait 1100
+expect-node ".pt-link.thin.on[aria-label='🧪 LEFT: second, idle']"
+expect-node ".pt-link.thin[aria-current='false'][aria-label='🧪 RIGHT: second, idle']"
+expect-node ".pt-root:not(:has(.pt-link.on ~ .pt-link.on))"
+# From the top of the list, where the shown tab is out of sight: the rows are
+# at y 82, 112 and 142 and stay there from click to click.
+move 100 200
+wheel 0 -3000
+wait 300
+click 100 97
+expect-node ".pt-link.thin.on[aria-label^='🧪 ONE']"
+wait 500
+click 100 157
+expect-node ".pt-link.thin.on[aria-label^='🧪 RIGHT']"
+expect-node ".pt-link.thin:not(.on)[aria-label^='🧪 ONE']"
+wait 500
+shot right
+click 100 127
+expect-node ".pt-link.thin.on[aria-label^='🧪 LEFT']"
+expect-node ".pt-link.thin:not(.on)[aria-label^='🧪 RIGHT']"
+wait 500
+click 100 97
+expect-node ".pt-link.thin.on[aria-label^='🧪 ONE']"
+# By the keyboard, without waiting for the look each second.
+key Meta+2
+wait 150
+expect-node ".pt-link.thin.on[aria-label^='🧪 LEFT']"
+expect-node ".pt-link.thin:not(.on)[aria-label^='🧪 ONE']"
+key Meta+1
+wait 150
+expect-node ".pt-link.thin.on[aria-label^='🧪 ONE']"
+key Meta+2
+wait 150
+expect-node ".pt-link.thin.on[aria-label^='🧪 LEFT']"
+key Meta+1
+wait 150
+expect-node ".pt-link.thin.on[aria-label^='🧪 ONE']"

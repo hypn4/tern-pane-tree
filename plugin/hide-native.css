@@ -1,0 +1,8 @@
+/* Tern's own tab list and filter step aside while ours is drawn, and only
+   then: a list that failed to load or crashed has no .pt-root, so Tern's
+   comes back by itself. #sidebar, .tn-vt and .tn-vt-find are Tern's internal
+   names, used nowhere else in this plugin. Delete this file (and its line in
+   plugin.toml) once the list mounts in `sidebar.column`. */
+#sidebar:has(> .plugin-mount[data-plugin='pane-tree'] .pt-root) > :is(.tn-vt, .tn-vt-find) {
+	display: none;
+}

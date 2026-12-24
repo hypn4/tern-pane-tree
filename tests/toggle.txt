@@ -1,0 +1,15 @@
+# The list stands in for Tern's own; the command and its key switch them.
+size 1280 800
+ready
+tabs vertical
+rename "one"
+wait 1100
+expect-node "#sidebar .pt-tab.on[aria-label='one']"
+shot list
+plugins run plugin.pane-tree.toggle
+expect-node "#sidebar:not(:has(.pt-root))"
+# Clicking a hidden row fails: Tern's list shows again.
+click "#sidebar .tn-vt .nav-row"
+shot native
+key ctrl+cmd+s
+expect-node "#sidebar .pt-tab.on[aria-label='one']"

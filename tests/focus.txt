@@ -1,0 +1,27 @@
+# A click goes to that pane, in another tab or another session; sessions fold
+# and open new tabs.
+size 1280 800
+ready
+tabs vertical
+rename "one"
+wait 1100
+split right
+expect-node ".pt-pane.last.on"
+session new "Work"
+rename "two"
+wait 1100
+expect-node ".pt-tab.on[aria-label='two']"
+click ".pt-pane:not(.last)"
+expect-node ".pt-tab.on[aria-label='one']"
+expect-node ".pt-pane.on:not(.last)"
+click ".pt-tab[aria-label='two']"
+expect-node ".pt-tab.on[aria-label='two']"
+click ".pt-session[data-session='Default'] .pt-fold"
+wait 300
+expect-node ".pt-root:not(:has([aria-label='one']))"
+click ".pt-session[data-session='Default'] .pt-fold"
+expect-node ".pt-tab[aria-label='one']"
+click ".pt-session[data-session='Default'] .pt-add"
+expect-node ".pt-session.on[data-session='Default']"
+expect-node ".pt-tab.on:not([aria-label='one'])"
+shot sessions
