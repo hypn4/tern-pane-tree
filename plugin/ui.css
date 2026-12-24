@@ -40,9 +40,47 @@
 	--deck: 14px;
 	--guide: calc(var(--lead) + 3px);
 }
-/* Without their squares the icons are drawn in ink, like the words. */
+/* Without their squares the icons are drawn in ink like the words, or in a
+   color of their own as on Tern's tiles, which no theme changes. The ink in it
+   keeps it clear on light and dark. */
 .pt-root.flat .pt-tile {
 	color: var(--t2);
+	&[data-hue] {
+		color: color-mix(in srgb, var(--hue) 70%, var(--t1));
+	}
+	&[data-hue='sky'] {
+		--hue: #2ea8f0;
+	}
+	&[data-hue='blue'] {
+		--hue: #5b8cff;
+	}
+	&[data-hue='violet'] {
+		--hue: #a078f5;
+	}
+	&[data-hue='magenta'] {
+		--hue: #d065d8;
+	}
+	&[data-hue='pink'] {
+		--hue: #f0609a;
+	}
+	&[data-hue='coral'] {
+		--hue: #f0704f;
+	}
+	&[data-hue='orange'] {
+		--hue: #ee8a1c;
+	}
+	&[data-hue='yellow'] {
+		--hue: #d6a80f;
+	}
+	&[data-hue='green'] {
+		--hue: #3fb55f;
+	}
+	&[data-hue='teal'] {
+		--hue: #1fb5a0;
+	}
+	&[data-hue='cyan'] {
+		--hue: #16b0cc;
+	}
 	.pt-glyph {
 		font-size: calc(var(--size) * 0.9);
 		color: inherit;

@@ -136,8 +136,8 @@ local function row_events(row)
 	}
 end
 
-local function tile(parent, key, name, glyph, class)
-	local box = kit.el(parent, key, "span", { class = class })
+local function tile(parent, key, name, glyph, class, hue)
+	local box = kit.el(parent, key, "span", { class = class, ["data-hue"] = hue })
 	if name then
 		kit.el(box, "i", "span", { class = "pt-icon", icon = name })
 	end
@@ -285,7 +285,7 @@ function draw.tab(root, row)
 		if row.back then
 			tile(deck, "back", row.back, row.back_glyph, "pt-tile back")
 		end
-		tile(deck, "front", row.icon, row.glyph, "pt-tile")
+		tile(deck, "front", row.icon, row.glyph, "pt-tile", row.hue)
 	end
 	local text = kit.el(tab, "text", "span", { class = "pt-text" })
 	kit.el(text, "title", "span", { class = "pt-title", text = row.title })
@@ -319,7 +319,7 @@ function draw.pane(root, row)
 		on = row_events(row),
 	})
 	if row.icon or row.glyph then
-		tile(pane, "icon", row.icon, row.glyph, "pt-tile")
+		tile(pane, "icon", row.icon, row.glyph, "pt-tile", row.hue)
 	end
 	kit.el(pane, "title", "span", { class = "pt-title", text = row.title })
 	status(pane, row)

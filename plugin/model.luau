@@ -56,6 +56,8 @@ export type Row = {
 	icon: string?,
 	-- The session's own icon, drawn on the (blank) tile.
 	glyph: string?,
+	-- The color of an icon without its square.
+	hue: string?,
 	-- A split tab's second icon, peeking out from behind the first.
 	back: string?,
 	back_glyph: string?,
@@ -218,57 +220,62 @@ local KINDS: { [string]: string } = {
 }
 
 -- What stands for a tile without its square: the symbol Tern itself shows for
--- the program where a tile would stand out.
-local PLAIN: { [string]: string } = {
-	globe = "globe",
-	["tile-omp"] = "app-omp",
-	["tile-claude"] = "app-claude",
-	["tile-codex"] = "app-codex",
-	["tile-gemini"] = "mi-gemini-ai",
-	["tile-copilot"] = "mi-copilot",
-	["tile-opencode"] = "provider-opencode",
-	["tile-hermes"] = "app-hermes",
-	["tile-cursor-agent"] = "mi-cursor",
-	["tile-antigravity"] = "sparkle",
-	["tile-agent"] = "sparkle",
-	["tile-vim"] = "app-vim",
-	["tile-helix"] = "app-helix",
-	["tile-emacs"] = "pen",
-	["tile-editor"] = "pen",
-	["tile-btop"] = "app-btop",
-	["tile-htop"] = "app-htop",
-	["tile-top"] = "activity",
-	["tile-monitor"] = "activity",
-	["tile-git"] = "branch",
-	["tile-lazygit"] = "branch",
-	["tile-cargo"] = "app-rust",
-	["tile-node"] = "app-node",
-	["tile-bun"] = "app-bun",
-	["tile-deno"] = "app-deno",
-	["tile-python"] = "app-python",
-	["tile-ruby"] = "app-ruby",
-	["tile-java"] = "app-java",
-	["tile-docker"] = "app-docker",
-	["tile-go"] = "app-go",
-	["tile-lua"] = "mi-lua",
-	["tile-php"] = "mi-php",
-	["tile-swift"] = "mi-swift",
-	["tile-zig"] = "mi-zig",
-	["tile-kubernetes"] = "mi-kubernetes",
-	["tile-terraform"] = "mi-terraform",
-	["tile-ssh"] = "server",
-	["tile-nix"] = "mi-nix",
-	["tile-packages"] = "box",
-	["tile-tmux"] = "columns",
-	["tile-make"] = "app-hammer",
-	["tile-build"] = "app-hammer",
-	["tile-pager"] = "doc",
-	["tile-document"] = "doc",
-	["tile-database"] = "database",
-	["tile-board"] = "kanban",
-	["tile-screen"] = "monitor",
-	["tile-workplane"] = "diagram",
+-- the program where a tile would stand out, and the tile's main color, unless
+-- it is black, white or gray. The shell's is black, too: its color is ours.
+local PLAIN: { [string]: { string } } = {
+	globe = { "globe", "sky" },
+	["tile-shell"] = { "terminal", "teal" },
+	["tile-omp"] = { "app-omp", "sky" },
+	["tile-claude"] = { "app-claude", "coral" },
+	["tile-codex"] = { "app-codex" },
+	["tile-gemini"] = { "mi-gemini-ai", "blue" },
+	["tile-copilot"] = { "mi-copilot" },
+	["tile-opencode"] = { "provider-opencode" },
+	["tile-hermes"] = { "app-hermes", "yellow" },
+	["tile-cursor-agent"] = { "mi-cursor" },
+	["tile-antigravity"] = { "sparkle", "violet" },
+	["tile-agent"] = { "sparkle", "violet" },
+	["tile-vim"] = { "app-vim", "green" },
+	["tile-helix"] = { "app-helix", "violet" },
+	["tile-emacs"] = { "pen", "violet" },
+	["tile-editor"] = { "pen", "yellow" },
+	["tile-btop"] = { "app-btop", "green" },
+	["tile-htop"] = { "app-htop", "green" },
+	["tile-top"] = { "activity" },
+	["tile-monitor"] = { "activity", "sky" },
+	["tile-git"] = { "branch", "coral" },
+	["tile-lazygit"] = { "branch", "yellow" },
+	["tile-cargo"] = { "app-rust", "orange" },
+	["tile-node"] = { "app-node", "green" },
+	["tile-bun"] = { "app-bun", "orange" },
+	["tile-deno"] = { "app-deno" },
+	["tile-python"] = { "app-python", "blue" },
+	["tile-ruby"] = { "app-ruby", "coral" },
+	["tile-java"] = { "app-java", "orange" },
+	["tile-docker"] = { "app-docker", "sky" },
+	["tile-go"] = { "app-go", "cyan" },
+	["tile-lua"] = { "mi-lua", "blue" },
+	["tile-php"] = { "mi-php", "violet" },
+	["tile-swift"] = { "mi-swift", "coral" },
+	["tile-zig"] = { "mi-zig", "orange" },
+	["tile-kubernetes"] = { "mi-kubernetes", "blue" },
+	["tile-terraform"] = { "mi-terraform", "violet" },
+	["tile-ssh"] = { "server", "blue" },
+	["tile-nix"] = { "mi-nix", "sky" },
+	["tile-packages"] = { "box", "orange" },
+	["tile-tmux"] = { "columns", "green" },
+	["tile-make"] = { "app-hammer" },
+	["tile-build"] = { "app-hammer", "orange" },
+	["tile-pager"] = { "doc", "orange" },
+	["tile-document"] = { "doc" },
+	["tile-database"] = { "database", "blue" },
+	["tile-board"] = { "kanban" },
+	["tile-screen"] = { "monitor" },
+	["tile-workplane"] = { "diagram" },
 }
+
+-- The colors of the sessions' own icons: all but the ones a status has.
+local HUES = { "sky", "blue", "violet", "magenta", "pink", "yellow", "cyan", "teal" }
 
 -- What Tern calls a session nobody named.
 local UNNAMED = "Default"
@@ -284,8 +291,19 @@ function model.tile(program: string?, kind: string?): string
 	return AGENTS[name] or KINDS[kind or ""] or PROGRAMS[name] or "tile-exec"
 end
 
-function model.plain(tile: string): string
-	return PLAIN[tile] or "terminal"
+function model.plain(tile: string): (string, string?)
+	local plain = PLAIN[tile] or { "terminal" }
+	return plain[1], plain[2]
+end
+
+-- The color of a session's own icon, by the code in its title: the same on
+-- every row it has. Any numbers would do; these spread the codes evenly.
+function model.hue(title: string): string
+	local sum = 0
+	for _, byte in { string.byte(string.match(title, "^%S+ ([%u%d]+):") or "", 1, -1) } do
+		sum = (sum * 105 + byte) % 1021
+	end
+	return HUES[sum % #HUES + 1]
 end
 
 -- The icon of a title in the form omp names its sessions, `<icon> <CODE>:
@@ -497,19 +515,25 @@ function model.rows(
 		return (string.gsub(title, "^[\128-\255]+ ", ""))
 	end
 	-- An icon and the session's own on it, which stands alone without squares.
-	local function icon(p: Pane?): (string?, string?)
+	local function icon(p: Pane?): (string?, string?, string?)
 		if not options.icons then
-			return nil, nil
+			return nil, nil, nil
 		end
 		local glyph = p and model.glyph(p.title)
-		if glyph then
-			return if options.icon_tiles then "tile-blank" else nil, glyph
-		end
 		local tile = "tile-shell"
-		if p then
+		if glyph then
+			tile = "tile-blank"
+		elseif p then
 			tile = if omp[p.pane] then AGENTS.omp else model.tile(p.program, p.kind)
 		end
-		return if options.icon_tiles then tile else model.plain(tile), nil
+		if options.icon_tiles then
+			return tile, glyph, nil
+		end
+		local plain: string?, hue = model.plain(tile)
+		if p and glyph then
+			plain, hue = nil, model.hue(p.title)
+		end
+		return plain, glyph, if options.icon_colors then hue else nil
 	end
 
 	local function badge(p: Pane): Tone?
@@ -568,7 +592,7 @@ function model.rows(
 			sub = nil
 		end
 
-		local front, glyph = icon(lead)
+		local front, glyph, hue = icon(lead)
 		-- Only squares can peek out from behind each other.
 		local back: string?, back_glyph: string? = nil, nil
 		for _, p in list do
@@ -599,6 +623,7 @@ function model.rows(
 			sub = sub,
 			icon = front,
 			glyph = glyph,
+			hue = hue,
 			back = back,
 			back_glyph = back_glyph,
 			on = shown or nil,
@@ -610,7 +635,7 @@ function model.rows(
 		local out = { head }
 		if split and options.tree then
 			for i, p in list do
-				local face, own = icon(p)
+				local face, own, tint = icon(p)
 				local row: Row = {
 					key = "p" .. p.pane,
 					kind = "pane",
@@ -619,6 +644,7 @@ function model.rows(
 					title = name(short(p.title)),
 					icon = face,
 					glyph = own,
+					hue = tint,
 					on = p.focused or nil,
 					last = i == #list or nil,
 					busy = mem.clocks[p.pane] ~= nil or nil,
@@ -634,7 +660,7 @@ function model.rows(
 		-- `under` goes below its title in place of the tab.
 		local where = t.name or short(t.cwd or "")
 		local function link(mark: string, p: Pane, title: string, under: string?): Row
-			local face, own = icon(p)
+			local face, own, tint = icon(p)
 			local name = folder(title)
 			local parts: { string } = {}
 			for _, part in { under or where, place or "" } do
@@ -651,6 +677,7 @@ function model.rows(
 				sub = if #parts > 0 then table.concat(parts, ", ") else nil,
 				icon = face,
 				glyph = own,
+				hue = tint,
 				busy = mem.clocks[p.pane] ~= nil or nil,
 				tab_busy = busy or nil,
 				badge = badge(p),

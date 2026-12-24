@@ -61,7 +61,7 @@ Click **List options** at the foot of the list, or right-click a heading. The me
 | Open omps: state | On | Shows on each row whether it is idle, working or waiting. |
 | Panes of split tabs | On | Lists the panes under a split tab. When off, the tab shows the most pressing status among them. |
 | Icons | On | Shows an icon on every row: the session's own, or the program's. |
-| Icons: background | On | Draws them on a square. When off, they stand alone, in the color of the text where they have none of their own. |
+| Icons: background | On | Draws them on a square. When off, they stand alone, in a color of their program or session. |
 | Icons: color | On | Shows them in color. When off, they are gray. |
 | Icons: in names | On | Keeps the icon that omp puts in front of a session's name. When off, only the one at the start of the row is left. |
 
@@ -83,9 +83,9 @@ The pictures in each table show the same tabs, with only the named options chang
 
 | Default | Color off | Background off |
 | --- | --- | --- |
-| <img src="assets/options/icons-default.png" width="230" alt="Rows with icons on white, gray and blue squares. The sessions' names start with the same icon again."> | <img src="assets/options/icons-gray.png" width="230" alt="The same rows, with the blue square turned gray."> | <img src="assets/options/icons-no-background.png" width="230" alt="The same rows, with plain icons in the color of the text and no squares."> |
-| **In names off** | **Background and in names off** | **Icons off** |
-| <img src="assets/options/icons-not-in-names.png" width="230" alt="The same rows with their squares, and session names that start with a word."> | <img src="assets/options/icons-plain.png" width="230" alt="One plain icon at the start of each row, and none in the names."> | <img src="assets/options/icons-off.png" width="230" alt="Rows that start with the name. The icon in front of a session's name is still there."> |
+| <img src="assets/options/icons-default.png" width="230" alt="Rows with icons on white, gray and blue squares. The sessions' names start with the same icon again."> | <img src="assets/options/icons-gray.png" width="230" alt="The same rows, with the blue square turned gray."> | <img src="assets/options/icons-no-background.png" width="230" alt="The same rows, with plain icons and no squares, each session's and program's in a color of its own."> |
+| **Background and color off** | **In names off** | **Icons off** |
+| <img src="assets/options/icons-plain.png" width="230" alt="The same rows, with plain icons in the color of the text."> | <img src="assets/options/icons-not-in-names.png" width="230" alt="The same rows with their squares, and session names that start with a word."> | <img src="assets/options/icons-off.png" width="230" alt="Rows that start with the name. The icon in front of a session's name is still there."> |
 
 > [!TIP]
 > To remove every icon, turn off both **Icons** and **Icons: in names**.
