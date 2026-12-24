@@ -138,7 +138,9 @@ end
 
 local function tile(parent, key, name, glyph, class)
 	local box = kit.el(parent, key, "span", { class = class })
-	kit.el(box, "i", "span", { class = "pt-icon", icon = name })
+	if name then
+		kit.el(box, "i", "span", { class = "pt-icon", icon = name })
+	end
 	if glyph then
 		kit.el(box, "glyph", "span", { class = "pt-glyph", text = glyph })
 	end
@@ -278,7 +280,7 @@ function draw.tab(root, row)
 		motion = MOTION,
 		on = row_events(row),
 	})
-	if row.icon then
+	if row.icon or row.glyph then
 		local deck = kit.el(tab, "deck", "span", { class = if row.back then "pt-deck two" else "pt-deck" })
 		if row.back then
 			tile(deck, "back", row.back, row.back_glyph, "pt-tile back")
@@ -316,7 +318,7 @@ function draw.pane(root, row)
 		motion = MOTION,
 		on = row_events(row),
 	})
-	if row.icon then
+	if row.icon or row.glyph then
 		tile(pane, "icon", row.icon, row.glyph, "pt-tile")
 	end
 	kit.el(pane, "title", "span", { class = "pt-title", text = row.title })

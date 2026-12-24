@@ -4,7 +4,7 @@ A [Tern](https://github.com/stencil-hq/tern) terminal plugin that turns the vert
 
 | List, dark | Options, dark | List, light | Options, light |
 | --- | --- | --- | --- |
-| <img src="assets/list-dark.png" width="180" alt="A sidebar with three groups of links at the top, Needs you, Working and Open omps, above the tabs of two hosts. A split tab shows its two panes under it."> | <img src="assets/options-dark.png" width="180" alt="The same sidebar with the List options menu open at its foot: ten options, most of them checked."> | <img src="assets/list-light.png" width="180" alt="The same list in the light theme."> | <img src="assets/options-light.png" width="180" alt="The same menu in the light theme."> |
+| <img src="assets/list-dark.png" width="180" alt="A sidebar with three groups of links at the top, Needs you, Working and Open omps, above the tabs of two hosts. A split tab shows its two panes under it."> | <img src="assets/options-dark.png" width="180" alt="The same sidebar with the List options menu open at its foot: eleven options, most of them checked."> | <img src="assets/list-light.png" width="180" alt="The same list in the light theme."> | <img src="assets/options-light.png" width="180" alt="The same menu in the light theme."> |
 
 ## What does it show?
 
@@ -60,6 +60,7 @@ Click **List options** at the foot of the list, or right-click a heading. The me
 | Open omps: state | On | Shows on each row whether it is idle, working or waiting. |
 | Panes of split tabs | On | Lists the panes under a split tab. When off, the tab shows the most pressing status among them. |
 | Icons | On | Shows an icon on every row: the session's own, or the program's. |
+| Icons: background | On | Draws them on a square. When off, they stand alone, in the color of the text where they have none of their own. |
 | Icons: color | On | Shows them in color. When off, they are gray. |
 
 When Tern's language is Korean, the group headings and the list options are in Korean. Everything else is in English.

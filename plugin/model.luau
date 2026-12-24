@@ -125,6 +125,7 @@ model.OPTIONS = {
 	{ key = "omp_states", on = true },
 	{ key = "tree", on = true },
 	{ key = "icons", on = true },
+	{ key = "icon_tiles", on = true },
 	{ key = "icon_colors", on = true },
 } :: { Option }
 
@@ -212,6 +213,59 @@ local KINDS: { [string]: string } = {
 	workplane = "tile-workplane",
 }
 
+-- What stands for a tile without its square: the symbol Tern itself shows for
+-- the program where a tile would stand out.
+local PLAIN: { [string]: string } = {
+	globe = "globe",
+	["tile-omp"] = "app-omp",
+	["tile-claude"] = "app-claude",
+	["tile-codex"] = "app-codex",
+	["tile-gemini"] = "mi-gemini-ai",
+	["tile-copilot"] = "mi-copilot",
+	["tile-opencode"] = "provider-opencode",
+	["tile-hermes"] = "app-hermes",
+	["tile-cursor-agent"] = "mi-cursor",
+	["tile-antigravity"] = "sparkle",
+	["tile-agent"] = "sparkle",
+	["tile-vim"] = "app-vim",
+	["tile-helix"] = "app-helix",
+	["tile-emacs"] = "pen",
+	["tile-editor"] = "pen",
+	["tile-btop"] = "app-btop",
+	["tile-htop"] = "app-htop",
+	["tile-top"] = "activity",
+	["tile-monitor"] = "activity",
+	["tile-git"] = "branch",
+	["tile-lazygit"] = "branch",
+	["tile-cargo"] = "app-rust",
+	["tile-node"] = "app-node",
+	["tile-bun"] = "app-bun",
+	["tile-deno"] = "app-deno",
+	["tile-python"] = "app-python",
+	["tile-ruby"] = "app-ruby",
+	["tile-java"] = "app-java",
+	["tile-docker"] = "app-docker",
+	["tile-go"] = "app-go",
+	["tile-lua"] = "mi-lua",
+	["tile-php"] = "mi-php",
+	["tile-swift"] = "mi-swift",
+	["tile-zig"] = "mi-zig",
+	["tile-kubernetes"] = "mi-kubernetes",
+	["tile-terraform"] = "mi-terraform",
+	["tile-ssh"] = "server",
+	["tile-nix"] = "mi-nix",
+	["tile-packages"] = "box",
+	["tile-tmux"] = "columns",
+	["tile-make"] = "app-hammer",
+	["tile-build"] = "app-hammer",
+	["tile-pager"] = "doc",
+	["tile-document"] = "doc",
+	["tile-database"] = "database",
+	["tile-board"] = "kanban",
+	["tile-screen"] = "monitor",
+	["tile-workplane"] = "diagram",
+}
+
 -- What Tern calls a session nobody named.
 local UNNAMED = "Default"
 
@@ -224,6 +278,10 @@ end
 function model.tile(program: string?, kind: string?): string
 	local name = command(program)
 	return AGENTS[name] or KINDS[kind or ""] or PROGRAMS[name] or "tile-exec"
+end
+
+function model.plain(tile: string): string
+	return PLAIN[tile] or "terminal"
 end
 
 -- The icon of a title in the form omp names its sessions, `<icon> <CODE>:
@@ -427,15 +485,20 @@ function model.rows(
 		local s = state[p.pane]
 		return s ~= nil and s ~= "exited" and (omp[p.pane] or command(p.program) == "omp")
 	end
-	local function icon(p: Pane): (string?, string?)
+	-- An icon and the session's own on it, which stands alone without squares.
+	local function icon(p: Pane?): (string?, string?)
 		if not options.icons then
 			return nil, nil
 		end
-		local glyph = model.glyph(p.title)
+		local glyph = p and model.glyph(p.title)
 		if glyph then
-			return "tile-blank", glyph
+			return if options.icon_tiles then "tile-blank" else nil, glyph
 		end
-		return if omp[p.pane] then AGENTS.omp else model.tile(p.program, p.kind), nil
+		local tile = "tile-shell"
+		if p then
+			tile = if omp[p.pane] then AGENTS.omp else model.tile(p.program, p.kind)
+		end
+		return if options.icon_tiles then tile else model.plain(tile), nil
 	end
 
 	local function badge(p: Pane): Tone?
@@ -494,13 +557,11 @@ function model.rows(
 			sub = nil
 		end
 
-		local front: string?, glyph: string? = if options.icons then "tile-shell" else nil, nil
-		if lead then
-			front, glyph = icon(lead)
-		end
+		local front, glyph = icon(lead)
+		-- Only squares can peek out from behind each other.
 		local back: string?, back_glyph: string? = nil, nil
 		for _, p in list do
-			if back == nil and lead and p.pane ~= lead.pane then
+			if options.icon_tiles and back == nil and lead and p.pane ~= lead.pane then
 				back, back_glyph = icon(p)
 			end
 		end
