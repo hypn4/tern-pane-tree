@@ -1,12 +1,21 @@
-#!/bin/sh
-# Stands in for omp: reports a turn as omp does (OSC 7501), working for $1
-# seconds and then done, or $2: `idle`, or `blocked` on a question. $3 names its
-# session. Says `started` and `reported` once those are out: a scenario expects
-# that and then lets time pass, which stands still while it waits for a node.
-[ -z "${3:-}" ] || printf '\033]0;%s\007' "$3"
-printf '\033]7501;state=working:app=omp\007'
-echo started
-sleep "$1"
-printf '\033]7501;state=%s:app=omp\007' "${2:-done}"
-echo reported
-sleep 60
+#!/usr/bin/env node
+// Stands in for omp: reports a turn as omp does (OSC 7501), working for so many
+// seconds and then done, or what the second argument says: `idle`, or `blocked`
+// on a question. The third names its session. Says `started` and `reported` once
+// those are out: a scenario expects that and then lets time pass, which stands
+// still while it waits for a node. Enter ends it.
+const [seconds, last = "done", session] = process.argv.slice(2);
+
+function report(state) {
+	process.stdout.write(`\x1b]7501;state=${state}:app=omp\x07`);
+}
+
+if (session) process.stdout.write(`\x1b]0;${session}\x07`);
+report("working");
+console.log("started");
+setTimeout(() => {
+	report(last);
+	console.log("reported");
+	setTimeout(process.exit, 60_000);
+}, seconds * 1000);
+process.stdin.once("data", () => process.exit());

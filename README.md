@@ -163,7 +163,7 @@ git clone https://github.com/hypn4/tern-pane-tree
 tern plugin link tern-pane-tree/plugin
 ```
 
-Run `./check.sh` after a change or a Tern update. It checks the types, the rows and the list in a Tern without a window. It runs on macOS and needs `tern` and [`luau`](https://luau.org) (`brew install luau`); the first run downloads [`luau-lsp`](https://github.com/JohnnyMorganz/luau-lsp).
+Run `node check.mjs` after a change or a Tern update. It checks the types, the rows and the list in a Tern without a window. It runs on macOS and Windows and needs `tern` and [Node.js](https://nodejs.org), on macOS also [`luau`](https://luau.org) (`brew install luau`). The first run downloads [`luau-lsp`](https://github.com/JohnnyMorganz/luau-lsp), and on Windows `luau` too.
 
 <details>
 <summary>How do the parts fit together?</summary>

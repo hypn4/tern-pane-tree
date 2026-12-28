@@ -1,4 +1,4 @@
-# check.sh runs this against copies whose list cannot be drawn: Tern's own
+# check.mjs runs this against copies whose list cannot be drawn: Tern's own
 # tabs are there and take clicks.
 size 1280 800
 ready

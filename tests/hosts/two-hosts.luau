@@ -1,4 +1,4 @@
--- Stands in for `cx.hosts:list()` in check.sh's copy, as a headless Tern has
+-- Stands in for `cx.hosts:list()` in check.mjs's copy, as a headless Tern has
 -- no remote host: the first session is this Mac's, the others another's.
 return function(cx: any): any
 	local mine, theirs = {}, {}
