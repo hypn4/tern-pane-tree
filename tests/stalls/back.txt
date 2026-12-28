@@ -1,0 +1,11 @@
+# check.mjs runs this against a copy whose list never gets done with an update,
+# as when the computer sleeps in the middle of one: Tern takes the list down, and
+# it comes back with what has changed.
+size 1280 800
+ready
+tabs vertical
+rename "one"
+wait 1100
+rename "two"
+wait 4000
+expect-node ".pt-tab.on[aria-label='two']"

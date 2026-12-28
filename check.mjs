@@ -51,8 +51,9 @@ const out = mkdtempSync(join(tmpdir(), "pane-tree-"));
 let here = process.cwd();
 let lsp;
 let luau = "luau";
-// All of it takes some 7 seconds. After these something hangs, and that fails.
-let limit = 10;
+// All of it takes some 7 seconds, 10 the first time. After these something hangs,
+// and that fails.
+let limit = 20;
 if (windows) {
 	lsp = await fetched("luau-lsp.exe", "JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-win64.zip");
 	luau = await fetched("luau.exe", "luau-lang/luau/releases/download/0.751/luau-windows.zip");
@@ -144,6 +145,8 @@ play(join(here, "plugin"), "tests");
 const twoHosts = changed("two hosts", "window.luau", "hosts = cx.hosts:list(),", 'hosts = require("./two-hosts")(cx),');
 cpSync("tests/hosts/two-hosts.luau", join(twoHosts, "two-hosts.luau"));
 play(twoHosts, "tests/hosts");
+play(changed("list held up", "ui.luau", "update = render,", "update = function() while true do end end,"), "tests/stalls", true);
+console.log("comes back after Tern took it down: list held up");
 broken("list crashes at once", "ui.luau", "\tmount = function(ui, data)", '\tmount = function(ui, data) error("broken")');
 broken("list crashes later", "ui.luau", "update = render,", 'update = function() error("broken") end,');
 broken("no place for the list", "window.luau", "slot = SLOT,", 'slot = "inline.lens", lens = "x", pane = 999999,');

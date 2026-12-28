@@ -152,7 +152,7 @@ A **group**, here **Open omps**, can leave out each detail on its own:
 > [!WARNING]
 > Tern has no public way to replace its tab list yet, so the plugin hides it by Tern's internal class names. It is tested with Tern 1.0.6 on macOS and Windows, and a Tern update can break it. It has not been tried in a window on Linux.
 
-If the list itself fails, Tern's own tabs come back by themselves.
+If the list itself fails, Tern's own tabs come back by themselves. If it only got stuck because the computer slept or stalled, the list returns after a few seconds.
 
 ## How do I work on it?
 

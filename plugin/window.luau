@@ -14,6 +14,9 @@ local LOOK_MS = 1000
 -- Tern hands its events over when something wakes the plugins, and showing
 -- another tab by key wakes nothing: this timer does, so the list follows at once.
 local BEAT_MS = 100
+-- Tern takes the list down for good, and says nothing, when drawing it takes this
+-- long. That counts time the computer slept or stalled, however short the list.
+local DRAW_S = 0.05
 
 -- A text of locales/ in Tern's language, or in English.
 local t = tern.i18n.t
@@ -31,6 +34,10 @@ local asked = 0
 local mounted = false
 local timer: TimerHandle? = nil
 local beats = 0
+-- Looks left until the list goes up again, once Tern may have taken it down, and
+-- how many there will be the next time: more each time, for a slow computer.
+local back: number? = nil
+local pause = 1
 -- The rows last sent, as JSON: an unchanged list sends nothing.
 local sent = ""
 
@@ -90,6 +97,22 @@ local function contents(cx: WindowCx): any
 	}
 end
 
+-- Goes with sending the list: Tern draws it before it gets to this timer. On a
+-- Mac os.clock stands still in a sleep, which os.time tells.
+local function watch()
+	local since, at = os.clock(), os.time()
+	tern.timer(1, function()
+		if back then
+			return
+		elseif os.clock() - since < DRAW_S and os.time() - at < 2 then
+			pause = 1
+		else
+			back = pause
+			pause = math.min(pause * 2, 60)
+		end
+	end)
+end
+
 local function look(cx: WindowCx)
 	if not mounted then
 		return
@@ -99,6 +122,7 @@ local function look(cx: WindowCx)
 	if text ~= sent then
 		sent = text
 		tern.ui.update(MOUNT, list)
+		watch()
 	end
 end
 
@@ -197,14 +221,7 @@ local actions: { [string]: (cx: WindowCx, id: number) -> () } = {
 
 -- ---------------------------------------------------------------- the mount
 
-local function tick(cx: WindowCx?)
-	timer = tern.timer(BEAT_MS, tick)
-	beats += 1
-	if cx and beats * BEAT_MS >= LOOK_MS then
-		beats = 0
-		look(cx)
-	end
-end
+local start: (cx: WindowCx) -> ()
 
 local function rest()
 	mounted = false
@@ -214,7 +231,34 @@ local function rest()
 	end
 end
 
-local function start(cx: WindowCx)
+-- Puts the list up anew, in two steps: a new one in the same moment as the old
+-- goes would only be more of the old, which Tern leaves as it is.
+local function again()
+	rest()
+	tern.ui.unmount(MOUNT)
+	tern.timer(1, function(cx)
+		if cx and not mounted then
+			start(cx)
+		end
+	end)
+end
+
+local function tick(cx: WindowCx?)
+	timer = tern.timer(BEAT_MS, tick)
+	beats += 1
+	if cx and beats * BEAT_MS >= LOOK_MS then
+		beats = 0
+		if back == 1 then
+			again()
+		else
+			back = if back then back - 1 else nil
+			look(cx)
+		end
+	end
+end
+
+function start(cx: WindowCx)
+	back = nil
 	local list = contents(cx)
 	sent = tern.json.encode(list)
 	tern.ui.mount(MOUNT, {
@@ -236,6 +280,7 @@ local function start(cx: WindowCx)
 			end
 		end,
 	})
+	watch()
 	mounted = true
 	timer = tern.timer(BEAT_MS, tick)
 end
