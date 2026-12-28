@@ -232,12 +232,13 @@ local function rest()
 end
 
 -- Puts the list up anew, in two steps: a new one in the same moment as the old
--- goes would only be more of the old, which Tern leaves as it is.
+-- goes would only be more of the old, which Tern leaves as it is. `tick` goes on
+-- meanwhile and tries again when that fails.
 local function again()
-	rest()
+	mounted = false
 	tern.ui.unmount(MOUNT)
 	tern.timer(1, function(cx)
-		if cx and not mounted then
+		if cx and timer and not mounted then
 			start(cx)
 		end
 	end)
@@ -248,7 +249,7 @@ local function tick(cx: WindowCx?)
 	beats += 1
 	if cx and beats * BEAT_MS >= LOOK_MS then
 		beats = 0
-		if back == 1 then
+		if back == 1 or not mounted then
 			again()
 		else
 			back = if back then back - 1 else nil
@@ -282,7 +283,7 @@ function start(cx: WindowCx)
 	})
 	watch()
 	mounted = true
-	timer = tern.timer(BEAT_MS, tick)
+	timer = timer or tern.timer(BEAT_MS, tick)
 end
 
 tern.command({
