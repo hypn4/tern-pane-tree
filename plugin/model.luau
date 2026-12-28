@@ -22,7 +22,7 @@ export type Pane = {
 }
 export type Tab = { id: number, name: string?, title: string, cwd: string?, pane: number }
 export type Session = { id: number, name: string, current: boolean, tabs: { number } }
-export type Agent = { pane: number, state: string, omp_session_file: string? }
+export type Agent = { pane: number, state: string, omp_session_file: string?, running: { line: string }? }
 export type Tree = { pane: number?, [number]: Tree }
 export type Layout = { root: Tree, floats: { { pane: number } } }
 export type Host = {
@@ -305,6 +305,12 @@ local function command(program: string?): string
 	return (string.gsub(file, "%.exe$", ""))
 end
 
+-- Whether `line` runs omp by its path on Windows, spaces, quotes and all. That
+-- path has no other colon than its drive's.
+local function runs_omp(line: string): boolean
+	return string.find(string.lower(line), "^[&^%s'\"]*%a:[^:]-[/\\]omp%.exe") ~= nil
+end
+
 function model.tile(program: string?, kind: string?): string
 	local name = command(program)
 	return AGENTS[name] or KINDS[kind or ""] or PROGRAMS[name] or "tile-exec"
@@ -543,10 +549,11 @@ function model.rows(
 	end
 
 	-- Restored omp runs by a path whose spaces cut its name short: its
-	-- session file tells it.
+	-- session file tells it, or its whole line on a Windows host, whose
+	-- session files Tern drops on a Mac.
 	local omp: { [number]: boolean } = {}
 	for _, a in snap.agents do
-		omp[a.pane] = a.omp_session_file ~= nil
+		omp[a.pane] = a.omp_session_file ~= nil or (a.running ~= nil and runs_omp(a.running.line))
 	end
 	-- Whether omp is open in `p`, resting or not.
 	local function open_omp(p: Pane): boolean

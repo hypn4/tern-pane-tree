@@ -488,6 +488,16 @@ do -- an omp that quit is not open, whether Tern still lists it or not
 	-- Tern cuts folders off at a `/`: from a Windows host they come along.
 	eq("by its path on Windows", top([[C:\Users\Ann\AppData\Local\Tern\omp\bin\omp.exe]], { agent(1, "idle") }), "omp o1 s1 t10")
 	eq("another agent in a folder of that name", top([[C:\omp\claude.exe]], { agent(1, "idle") }), "s1 t10")
+	-- And at a space: the line it runs has all of the path, as PowerShell, Git
+	-- Bash and a hand write it.
+	local function by_line(program: string, line: string): string
+		return top(program, { { pane = 1, state = "idle", running = { line = line } } })
+	end
+	eq("by a path with a space", by_line([[C:\Users\Ann]], [[C:\Users\Ann Lee\Tern\omp\bin\omp.exe --restore C:\Users\Ann Lee\s.jsonl]]), "omp o1 s1 t10")
+	eq("with the space escaped", by_line([[C:\\Users\\Ann\]], [[C:\\Users\\Ann\ Lee\\Tern\\omp\\bin\\omp.exe --restore C:\\s.jsonl]]), "omp o1 s1 t10")
+	eq("in quotes", by_line("&", [[& 'C:\Users\Ann Lee\Tern\omp\bin\OMP.EXE' --resume]]), "omp o1 s1 t10")
+	eq("another agent told of omp", by_line([[C:\Users\Ann]], [[C:\Users\Ann Lee\claude.exe --add-dir C:\Tern\omp\bin\omp.exe]]), "s1 t10")
+	eq("another program of a like name", by_line([[C:\Users\Ann]], [[C:\Users\Ann Lee\chomp.exe]]), "s1 t10")
 end
 
 do -- what else can be chosen
@@ -664,12 +674,21 @@ end
 
 do -- omp Tern restored runs by its full path, cut at the space in it
 	local mem = model.memory()
-	local panes = { pane(1, 10, { program = "Application", kind = "agent" }), pane(2, 10, { program = "Application", kind = "agent" }) }
-	local agents = { { pane = 1, state = "idle", omp_session_file = "/s.jsonl" }, { pane = 2, state = "idle" } }
+	local panes = {
+		pane(1, 10, { program = "Application", kind = "agent" }),
+		pane(2, 10, { program = "Application", kind = "agent" }),
+		pane(3, 10, { program = [[C:\Users\Ann]], kind = "agent" }),
+	}
+	local agents = {
+		{ pane = 1, state = "idle", omp_session_file = "/s.jsonl" },
+		{ pane = 2, state = "idle" },
+		{ pane = 3, state = "idle", running = { line = [[C:\Users\Ann Lee\omp.exe --restore C:\s.jsonl]] } },
+	}
 	local _, by = rows(mem, snap(0, { tab(10, 1) }, panes, { agents = agents }))
 	eq("restored omp tab", by.t10.icon, "tile-omp")
 	eq("restored omp pane", by.p1.icon, "tile-omp")
 	eq("another agent", by.p2.icon, "tile-agent")
+	eq("restored omp on Windows", by.p3.icon, "tile-omp")
 	eq("another agent behind", by.t10.back, "tile-agent")
 end
 
