@@ -498,6 +498,12 @@ do -- an omp that quit is not open, whether Tern still lists it or not
 	eq("in quotes", by_line("&", [[& 'C:\Users\Ann Lee\Tern\omp\bin\OMP.EXE' --resume]]), "omp o1 s1 t10")
 	eq("another agent told of omp", by_line([[C:\Users\Ann]], [[C:\Users\Ann Lee\claude.exe --add-dir C:\Tern\omp\bin\omp.exe]]), "s1 t10")
 	eq("another program of a like name", by_line([[C:\Users\Ann]], [[C:\Users\Ann Lee\chomp.exe]]), "s1 t10")
+	-- Opened by Tern instead of typed at a prompt, that line is its command.
+	local function by_command(line: string): string
+		return top("&", { { pane = 1, state = "idle", command = line } })
+	end
+	eq("opened as an agent", by_command([[& 'C:\Users\Ann Lee\Tern\omp\bin\omp.exe' --restore C:\Users\Ann Lee\s.jsonl]]), "omp o1 s1 t10")
+	eq("another agent opened, told of omp", by_command([[& 'C:\Users\Ann Lee\claude.exe' --add-dir C:\Tern\omp\bin\omp.exe]]), "s1 t10")
 end
 
 do -- what else can be chosen
