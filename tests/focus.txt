@@ -1,5 +1,5 @@
 # A click goes to that pane, in another tab or another session; sessions fold
-# and open new tabs.
+# and open new tabs. A session goes by the name given to its only tab.
 size 1280 800
 ready
 tabs vertical
@@ -16,11 +16,11 @@ expect-node ".pt-tab.on[aria-label='one']"
 expect-node ".pt-pane.on:not(.last)"
 click ".pt-tab[aria-label='two']"
 expect-node ".pt-tab.on[aria-label='two']"
-click ".pt-session[data-session='Default'] .pt-fold"
+click ".pt-session[data-session='one'] .pt-fold"
 wait 300
 expect-node ".pt-root:not(:has([aria-label='one']))"
-click ".pt-session[data-session='Default'] .pt-fold"
+click ".pt-session[data-session='one'] .pt-fold"
 expect-node ".pt-tab[aria-label='one']"
-click ".pt-session[data-session='Default'] .pt-add"
-expect-node ".pt-session.on[data-session='Default']"
+click ".pt-session[data-session='one'] .pt-add"
+expect-node ".pt-session.on[data-session='one']"
 expect-node ".pt-tab.on:not([aria-label='one'])"

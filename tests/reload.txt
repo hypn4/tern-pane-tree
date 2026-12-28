@@ -1,0 +1,14 @@
+# Tern reloads the plugin whenever its files change, as an update does: a turn
+# under way goes on counting.
+size 1280 800
+ready
+tabs vertical
+rename "work"
+type "tests/fixtures/omp 60"
+key Enter
+expect "started"
+wait 65000
+expect-node ".pt-link.thin[aria-label='work, working 1m']"
+plugins load "plugin"
+wait 60000
+expect-node ".pt-link.thin[aria-label='work, working 2m']"

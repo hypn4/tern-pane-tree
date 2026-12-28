@@ -150,7 +150,7 @@ A **group**, here **Open omps**, can leave out each detail on its own:
 - The plugin asks for no capabilities and starts no programs.
 
 > [!WARNING]
-> Tern has no public way to replace its tab list yet, so the plugin hides it by Tern's internal class names. It is tested with Tern 1.0.5 on macOS, and a Tern update can break it. It has not been tried in a window on Windows or Linux.
+> Tern has no public way to replace its tab list yet, so the plugin hides it by Tern's internal class names. It is tested with Tern 1.0.6 on macOS, and a Tern update can break it. It has not been tried in a window on Windows or Linux.
 
 If the list itself fails, Tern's own tabs come back by themselves.
 

@@ -214,6 +214,33 @@ do -- new work drops the last outcome
 	eq("outcome of older work", by.t10.badge, "alert")
 end
 
+-- ------------------------------------------------------------------ reloads
+
+do -- the plugin's next run goes on from what the last knew, by a clock of its own
+	local tabs = { tab(10, 1), tab(11, 2), tab(12, 3), tab(13, 4) }
+	local function at(now: number, first: string): any
+		return snap(now, tabs, {
+			pane(1, 10, { busy = first == "working" }),
+			pane(2, 11, { busy = true }),
+			pane(3, 12, { alert = true }),
+			pane(4, 13, { focused = true }),
+		}, { agents = { agent(1, first), agent(2, "working"), agent(3, "idle") } })
+	end
+	local mem = model.memory()
+	rows(mem, at(1000, "idle"))
+	model.finished(mem, 3, "failed", 1500)
+	rows(mem, at(2000, "working"))
+	local saved = model.save(mem, 62000, 900)
+	local _, by = rows(model.restore(saved, 50, 901), at(1050, "working"))
+	eq("a time goes on", by.t10.time, "1m")
+	eq("a least time stays one", by.t11.time, "1m+")
+	eq("an outcome stays", by.t12.badge, "failed")
+	-- In a longer break a turn can end and the next begin.
+	_, by = rows(model.restore(saved, 50, 960), at(1050, "working"))
+	eq("no time after a break", by.t10.time, "0s+")
+	eq("no outcome after a break", by.t12.badge, "alert")
+end
+
 -- ------------------------------------------------------- what needs you, works
 
 do -- panes that need you, the most pressing first; their tabs stay in place
@@ -458,6 +485,9 @@ do -- an omp that quit is not open, whether Tern still lists it or not
 	eq("open", top("omp", { agent(1, "idle") }), "omp o1 s1 t10")
 	eq("exited", top("omp", { { pane = 1, state = "exited", omp_session_file = "/a" } }), "s1 t10")
 	eq("back at the shell", top("zsh", {}), "s1 t10")
+	-- Tern cuts folders off at a `/`: from a Windows host they come along.
+	eq("by its path on Windows", top([[C:\Users\Ann\AppData\Local\Tern\omp\bin\omp.exe]], { agent(1, "idle") }), "omp o1 s1 t10")
+	eq("another agent in a folder of that name", top([[C:\omp\claude.exe]], { agent(1, "idle") }), "s1 t10")
 end
 
 do -- what else can be chosen

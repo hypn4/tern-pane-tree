@@ -106,7 +106,14 @@ export type Memory = {
 	outcomes: { [number]: Outcome },
 	seen: { [number]: Seen },
 }
+-- What a reload keeps of it, for a pane at work or one whose work ended. The
+-- times are ages: the next run's clock may count from elsewhere.
+type Kept = { pane: number, age: number, exact: boolean?, result: Result?, armed: boolean? }
+export type Saved = { at: number, panes: { Kept } }
 
+-- The longest a reload takes, in seconds. In a longer break a turn can end and
+-- the next begin unseen.
+local RELOAD_S = 10
 -- How long an outcome waits for its alert: the event can come first.
 local ALERT_GRACE_MS = 2000
 
@@ -291,8 +298,11 @@ local UNNAMED = "Default"
 
 local RETRYABLE: { [string]: boolean } = { failed = true, stalled = true, reconnecting = true }
 
+-- A program's name alone. Tern cuts its folders off at a `/`, so those of a
+-- Windows host are still there.
 local function command(program: string?): string
-	return (string.gsub(string.lower(program or ""), "%.exe$", ""))
+	local file = string.match(string.lower(program or ""), "[^/\\]*$") :: string
+	return (string.gsub(file, "%.exe$", ""))
 end
 
 function model.tile(program: string?, kind: string?): string
@@ -354,6 +364,33 @@ end
 
 function model.finished(mem: Memory, pane: number, result: Result, now: number)
 	mem.outcomes[pane] = { result = result, at = now, armed = false }
+end
+
+-- Tern reloads the plugin as a new one: `save` is what this one knows, for
+-- `restore` in the next. `date` is in seconds, on the system's clock.
+function model.save(mem: Memory, now: number, date: number): Saved
+	local panes: { Kept } = {}
+	for id, clock in mem.clocks do
+		table.insert(panes, { pane = id, age = now - clock.start, exact = clock.exact })
+	end
+	for id, o in mem.outcomes do
+		table.insert(panes, { pane = id, age = now - o.at, result = o.result, armed = o.armed })
+	end
+	return { at = date, panes = panes }
+end
+
+function model.restore(saved: Saved?, now: number, date: number): Memory
+	local mem = model.memory()
+	if saved and date - saved.at <= RELOAD_S then
+		for _, p in saved.panes do
+			if p.result then
+				mem.outcomes[p.pane] = { result = p.result, at = now - p.age, armed = p.armed == true }
+			else
+				mem.clocks[p.pane] = { start = now - p.age, exact = p.exact == true }
+			end
+		end
+	end
+	return mem
 end
 
 local function states(snap: Snapshot): { [number]: string }

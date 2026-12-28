@@ -20,7 +20,8 @@ local t = tern.i18n.t
 
 local HOME = tern.getenv(if tern.runtime.os == "windows" then "USERPROFILE" else "HOME")
 
-local memory = model.memory()
+-- Goes on from what the plugin knew before a reload.
+local memory = model.restore(tern.kv.get("memory"), tern.now(), os.time())
 local folded: { [string]: boolean } = tern.kv.get("folded") or {}
 -- The options set away from how they start, and how often the command asked
 -- for their menu, which the list opens.
@@ -214,8 +215,6 @@ local function rest()
 end
 
 local function start(cx: WindowCx)
-	-- What ran while the list was away started at a time it can't know.
-	memory = model.memory()
 	local list = contents(cx)
 	sent = tern.json.encode(list)
 	tern.ui.mount(MOUNT, {
@@ -251,6 +250,8 @@ tern.command({
 			rest()
 			tern.ui.unmount(MOUNT)
 		else
+			-- What ran while the list was away started at a time it can't know.
+			memory = model.memory()
 			start(cx)
 		end
 		tern.kv.set("off", if mounted then nil else true)
@@ -302,6 +303,12 @@ for _, name in { "focus", "pane_closed", "tab_created", "tab_closed", "command_s
 		look(cx)
 	end)
 end
+
+on("unload", function()
+	if mounted then
+		tern.kv.set("memory", model.save(memory, tern.now(), os.time()))
+	end
+end)
 
 -- A plugin loads before the window can be read; the first timer has a `cx`.
 tern.timer(0, function(cx)
