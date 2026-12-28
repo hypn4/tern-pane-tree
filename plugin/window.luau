@@ -56,24 +56,36 @@ local function contents(cx: WindowCx): any
 	local snap = snapshot(cx)
 	model.observe(memory, snap)
 	local states = model.options(changed)
+	local parts = {}
+	for i, part in model.PARTS do
+		parts[i] = { id = part, label = t("part." .. part) }
+	end
 	local options = {}
 	for i, option in model.OPTIONS do
-		options[i] = { id = i, label = t("option." .. option.key), on = states[option.key] }
+		options[i] = {
+			id = i,
+			part = option.part,
+			label = if option.text then t("option." .. option.text) else t("part." .. option.part),
+			whole = option.text == nil or nil,
+			on = states[option.key],
+		}
 	end
 	local rows = model.rows(memory, snap, folded, changed)
 	for _, row in rows do
 		if row.kind == "group" then
-			row.title = t("group." .. row.title)
+			row.title = t("part." .. row.title)
 		end
 	end
 	return {
 		rows = tern.json.array(rows),
 		look = (if states.icons then "" else " bare")
 			.. (if states.icon_tiles then "" else " flat")
-			.. (if states.icon_colors then "" else " gray"),
+			.. (if states.icon_colors then "" else " gray")
+			.. (if states.tab_folders then "" else " slim"),
+		parts = parts,
 		options = options,
 		asked = asked,
-		text = { lang = t("lang"), button = t("button"), hint = t("hint") },
+		text = { lang = t("lang"), button = t("button"), hint = t("hint"), back = t("back") },
 	}
 end
 

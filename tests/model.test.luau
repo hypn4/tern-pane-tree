@@ -235,7 +235,7 @@ do -- panes that need you, the most pressing first; their tabs stay in place
 	eq("need heading", `{by.need.title} {by.need.count}`, "need 3")
 	eq("need badges", `{by.n3.badge} {by.n4.badge} {by.n2.badge}`, "failed waiting done")
 	eq("a link opens its pane", `{by.n3.id} {by.n3.tab}`, "3 11")
-	eq("a link says its tab", `{by.n3.title} | {by.n3.sub}`, "test | build")
+	eq("a link goes by its tab, over what runs there", `{by.n3.title} | {by.n3.under}`, "build | test")
 	eq("the pane in its tab has the badge too", by.p3.badge, "failed")
 	eq("the shown tab needs no link", by.n1, nil)
 end
@@ -348,37 +348,80 @@ do -- an open omp says its host and what it is doing, each unless turned off
 	eq("one host goes unnamed", said(by, "o3"), "nil idle nil nil")
 end
 
-do -- an open omp goes by its tab's name, over its session's
+do -- a link goes by its tab's name, over its session's
+	local site = "/Users/me/projects/site"
 	local tabs = {
 		tab(10, 1, { name = "shop" }),
-		tab(11, 2, { title = "🧪 OCR: Hangul" }),
-		tab(12, 3, { title = "~/projects/site", cwd = "/Users/me/projects/site" }),
-		tab(13, 5, { title = "🧪 LEFT: one" }),
+		tab(11, 2, { title = "🧪 OCR: Hangul", cwd = site }),
+		tab(12, 3, { title = "~/projects/site", cwd = site }),
 	}
 	local s = snap(0, tabs, {
 		pane(1, 10, { program = "omp", title = "🧪 PAY: Refunds" }),
+		pane(4, 10, { program = "omp", title = "omp" }),
 		pane(2, 11, { program = "omp", title = "🧪 OCR: Hangul" }),
 		pane(3, 12, { program = "omp", title = "omp" }),
-		pane(4, 10, { program = "omp", title = "omp" }),
-		pane(5, 13, { program = "omp", title = "🧪 LEFT: one" }),
-		pane(6, 13, { program = "omp", title = "🧪 RIGHT: two" }),
-	}, { agents = { agent(1, "idle"), agent(2, "idle"), agent(3, "idle"), agent(4, "idle"), agent(5, "idle"), agent(6, "idle") } })
-	local _, by = rows(model.memory(), s)
-	eq("a named tab", `{by.o1.title} | {by.o1.under}`, "shop | 🧪 PAY: Refunds")
-	eq("its tooltip adds the session", by.o1.sub, "🧪 PAY: Refunds")
-	eq("a tab that goes by its session", `{by.o2.title} | {by.o2.under}`, "🧪 OCR: Hangul | nil")
-	eq("one that goes by its folder", `{by.o3.title} | {by.o3.under}`, "site | nil")
-	eq("a session without a name has just its tab's", `{by.o4.title} | {by.o4.under}`, "shop | nil")
-	eq("in a tab without a name", `{by.o5.title} | {by.o5.under}`, "🧪 LEFT: one | nil")
-	eq("beside the pane that tab goes by", `{by.o6.title} | {by.o6.under}`, "🧪 RIGHT: two | 🧪 LEFT: one")
-	_, by = rows(model.memory(), s, nil, { omp_tabs = false })
-	eq("no tab names", `{by.o1.title} | {by.o1.under}`, "🧪 PAY: Refunds | nil")
-	eq("but for a session without one", `{by.o4.title} | {by.o4.under}`, "shop | nil")
+	}, { agents = { agent(1, "idle"), agent(2, "idle"), agent(3, "idle"), agent(4, "idle") } })
+	local function names(id: number, options: { [string]: boolean }?): string
+		local _, by = rows(model.memory(), s, nil, options)
+		return `{by["o" .. id].title} | {by["o" .. id].under}`
+	end
+	eq("a named tab", names(1), "shop | 🧪 PAY: Refunds")
+	eq("its session has no name", names(4), "shop | nil")
+	eq("a tab without a name", names(2), "🧪 OCR: Hangul | ~/projects/site")
+	eq("nor has its session one", names(3), "site | ~/projects/site")
+	eq("the session first", names(1, { omp_tabs = false }), "🧪 PAY: Refunds | shop")
+	eq("the session first, without a name", names(4, { omp_tabs = false }), "shop | nil")
+	eq("only the tab's", names(1, { omp_names = false }), "shop | nil")
+	eq("only the session's", names(1, { omp_tabs = false, omp_names = false }), "🧪 PAY: Refunds | nil")
+	local _, by = rows(model.memory(), s, nil, { omp_names = false })
+	eq("the tooltip says both", by.o1.sub, "🧪 PAY: Refunds")
 	_, by = rows(model.memory(), s, nil, { name_icons = false })
-	eq("no icons in names", `{by.o1.under} | {by.t11.title} | {by.p5.title} | {by.o6.under}`, "PAY: Refunds | OCR: Hangul | LEFT: one | LEFT: one")
-	eq("nor does its tab count as another name", by.o2.under, nil)
+	eq("no icons in names", `{by.o1.under} | {by.o2.title} | {by.t11.title} | {by.p1.title}`, "PAY: Refunds | OCR: Hangul | OCR: Hangul | PAY: Refunds")
 	eq("the row's icon stays", by.o1.glyph, "🧪")
 	eq("nothing else is cut", `{by.o3.title} | {by.t10.title}`, "site | shop")
+end
+
+do -- each option changes its own part of the list, and no other
+	local tabs = { tab(10, 1, { name = "a" }), tab(11, 2, { name = "b" }), tab(12, 3, { name = "c" }) }
+	local s = snap(0, tabs, {
+		pane(1, 10, { focused = true }),
+		pane(2, 11, { program = "omp", title = "🧪 ASK: one" }),
+		pane(3, 12, { program = "omp", title = "🧪 RUN: two", busy = true }),
+		pane(4, 12, { program = "vite", title = "vite", busy = true, running = { line = "vite", ms = 60000 } }),
+	}, { agents = { agent(2, "waiting_input"), agent(3, "working") } })
+	s.sessions = {
+		{ id = 1, name = "Default", current = true, locked = false, tabs = { 10, 11 } },
+		{ id = 7, name = "Default", current = false, locked = false, tabs = { 12 } },
+	}
+	s.hosts = {
+		LOCAL,
+		{ id = 1, name = "PC", kind = "remote", state = "connected", sessions = { 7 }, panes = {} },
+	}
+	local mem = model.memory()
+	model.observe(mem, s)
+	local PART: { [string]: string } = { n = "need", w = "work", o = "omp" }
+	local function parts(changed: { [string]: boolean }): { [string]: string }
+		local out = { need = "", work = "", omp = "", tab = "" }
+		for _, r in model.rows(mem, s, {}, changed) do
+			local fields = {}
+			for k, v in r :: any do
+				table.insert(fields, `{k}={v}`)
+			end
+			table.sort(fields)
+			local part = if r.kind == "group" then r.key elseif r.kind == "link" then PART[string.sub(r.key, 1, 1)] else "tab"
+			out[part] ..= table.concat(fields, " ") .. "\n"
+		end
+		return out
+	end
+	local before = parts({})
+	for _, option in model.OPTIONS do
+		if option.part ~= "icon" then
+			local after = parts({ [option.key] = not option.on })
+			for part, was in before do
+				eq(`{option.key} changes {part}`, after[part] ~= was, part == option.part)
+			end
+		end
+	end
 end
 
 do -- the open omp you are in is the one marked, and the mark moves with you
@@ -459,10 +502,10 @@ do -- links name the host once there are two, and folders by their last part
 		{ id = 1, name = "Ann@PC", kind = "remote", state = "connected", identity = { hops = { { user = "Ann" } } }, sessions = { 7 }, panes = {} },
 	}
 	local _, by = rows(model.memory(), s)
-	eq("folder and host", `{by.n2.title} | {by.n2.sub}`, "site | loader, PC")
+	eq("folder and host", `{by.n2.title} | {by.n2.under} | {by.n2.host}`, "loader | site | PC")
 	s.tabs[2].name = nil
 	_, by = rows(model.memory(), s)
-	eq("an unnamed tab goes by its folder", by.n2.sub, "~\\projects\\site, PC")
+	eq("an unnamed tab goes by its folder", `{by.n2.title} | {by.n2.sub}`, "site | ~\\projects\\site, PC")
 end
 
 -- -------------------------------------------------------------------- tree

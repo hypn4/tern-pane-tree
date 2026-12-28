@@ -279,8 +279,8 @@
 	align-items: center;
 	gap: var(--gap);
 	width: 100%;
-	height: 46px;
-	padding: 0 8px 0 var(--lead);
+	min-height: 32px;
+	padding: 7px 8px 7px var(--lead);
 	border-radius: 8px;
 	text-align: left;
 	color: var(--t1);
@@ -294,6 +294,10 @@
 			font-weight: 550;
 		}
 	}
+}
+/* A tab whose name is its folder says that once, yet is as high as the others. */
+.pt-root:not(.slim) .pt-tab {
+	min-height: 46px;
 }
 .pt-text {
 	flex: 1;
@@ -310,6 +314,23 @@
 	font-size: 11px;
 	line-height: 14px;
 	color: var(--t3);
+}
+/* On one line a long host gives way first, but keeps enough to tell it by. */
+.pt-pair {
+	display: flex;
+	> * {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: pre;
+	}
+	.pt-in {
+		flex: 0 1 auto;
+		min-width: 0;
+	}
+	.pt-at {
+		flex: 0 1000 auto;
+		min-width: 44px;
+	}
 }
 .pt-tile {
 	--size: 13px;
@@ -347,10 +368,8 @@
 	}
 }
 
-/* An open omp: small, as there can be many. Its other name and its host go
-   under its title, which keeps the row's width. */
+/* An open omp: small, as there can be many. */
 .pt-link.thin {
-	height: auto;
 	min-height: 30px;
 	padding-block: 4px;
 	.pt-text {
@@ -363,23 +382,6 @@
 	.pt-sub {
 		font-size: 10px;
 		line-height: 12px;
-	}
-	/* On one line a long host gives way first, but keeps enough to tell it by. */
-	.pt-pair {
-		display: flex;
-		> * {
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: pre;
-		}
-		.pt-in {
-			flex: 0 1 auto;
-			min-width: 0;
-		}
-		.pt-at {
-			flex: 0 1000 auto;
-			min-width: 44px;
-		}
 	}
 	.pt-deck {
 		--tile: 13px;

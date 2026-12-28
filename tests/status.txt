@@ -10,7 +10,7 @@ type "tests/fixtures/omp 1"
 key Enter
 expect "started"
 wait 1100
-expect-node ".pt-group[data-group='work'] + .pt-link .pt-time"
+expect-node ".pt-group[data-group='work'] + .pt-link[aria-label^='work, '] .pt-time"
 expect-node ".pt-group[data-group='omp'] + .pt-link.thin[data-doing='working'] .pt-time"
 expect-node ".pt-pane.last .pt-time"
 tab new

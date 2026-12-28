@@ -1,5 +1,6 @@
-# The menu at the foot turns parts of the list on and off, stays open for the
-# next choice, and opens from a heading and the palette command too.
+# The menu at the foot has the parts of the list, and in each what it shows. It
+# stays open for the next choice and leads back to the parts. A heading opens
+# its own part's options, the palette command all of them.
 size 1280 800
 ready
 tabs vertical
@@ -9,11 +10,13 @@ key Enter
 expect "reported"
 wait 1100
 expect-node ".pt-group[data-group='omp'] + .pt-link.thin[aria-label^='work, 🧪 OCR: Hangul, '] .pt-tile"
+# Open omps, and in it the first: the group as a whole.
 click ".pt-foot"
 wait 300
 key ArrowDown
 key ArrowDown
-key ArrowDown
+key Enter
+wait 300
 key Enter
 wait 500
 expect-node ".pt-root:not(:has(.pt-group))"
@@ -21,12 +24,17 @@ expect-node ".pt-root:not(:has(.pt-group))"
 key Enter
 wait 500
 expect-node ".pt-group[data-group='omp']"
-key Escape
+# Up from the first is the last, the way back to the parts, on the same one.
+# The icons are two further down. They leave the names, lose their color, then
+# their squares, and go.
+key ArrowUp
+key Enter
 wait 300
-# Up from the first is the last: the icons leave the names, lose their color,
-# then their squares.
-click ".pt-session" right
+key ArrowDown
+key ArrowDown
+key Enter
 wait 300
+key ArrowUp
 key ArrowUp
 key Enter
 wait 500
@@ -39,15 +47,31 @@ key ArrowUp
 key Enter
 wait 500
 expect-node ".pt-root.flat .pt-link .pt-tile"
-key Escape
-wait 300
-# Then they go.
-plugins run plugin.pane-tree.options
-wait 300
-key ArrowUp
-key ArrowUp
-key ArrowUp
 key ArrowUp
 key Enter
 wait 500
 expect-node ".pt-root.bare:not(:has(.pt-tile))"
+key Escape
+wait 300
+# A session's heading has the tabs': first their folders.
+expect-node ".pt-tab .pt-sub"
+click ".pt-session" right
+wait 300
+key Enter
+wait 500
+expect-node ".pt-root.slim:not(:has(.pt-tab .pt-sub))"
+key Escape
+wait 300
+# The command starts at the parts: two down are the open omps, whose last
+# option but the way back is their status.
+plugins run plugin.pane-tree.options
+wait 300
+key ArrowDown
+key ArrowDown
+key Enter
+wait 300
+key ArrowUp
+key ArrowUp
+key Enter
+wait 500
+expect-node ".pt-link.thin:not(:has(.pt-idle))"

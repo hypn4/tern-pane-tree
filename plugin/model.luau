@@ -52,6 +52,7 @@ export type Row = {
 	kind: "group" | "link" | "host" | "session" | "tab" | "pane",
 	id: number,
 	title: string,
+	-- The rest of its tooltip; on a host's heading, its session's name.
 	sub: string?,
 	icon: string?,
 	-- The session's own icon, drawn on the (blank) tile.
@@ -68,13 +69,14 @@ export type Row = {
 	tab: number?,
 	busy: boolean?,
 	tab_busy: boolean?,
-	-- An open omp's small row. Its other name, its session's or its tab's, its
-	-- host, when there are several, on a line `apart` from that, and what it is
-	-- doing.
-	thin: boolean?,
+	-- What goes under the title: a tab's folder or command; for a link the other
+	-- one of its tab's and its session's names, and its host, when there are
+	-- several, on a line `apart` from that.
 	under: string?,
 	host: string?,
 	apart: boolean?,
+	-- An open omp's small row, and what that omp is doing.
+	thin: boolean?,
 	doing: ("working" | "waiting" | "idle")?,
 	-- The session a heading folds and opens tabs in: a host's own when it has
 	-- just the one, a group's stand-in (`NEED`, `WORK`).
@@ -116,24 +118,31 @@ model.NEED = -1
 model.WORK = -2
 model.OMP = -3
 
--- What the list's menu turns on and off, in its order. `on` is how it starts;
--- the catalogs in locales/ have its label under `key`.
-export type Option = { key: string, on: boolean }
-model.OPTIONS = {
-	{ key = "needs", on = true },
-	{ key = "works", on = true },
-	{ key = "commands", on = false },
-	{ key = "omps", on = true },
-	{ key = "omp_tabs", on = true },
-	{ key = "omp_hosts", on = true },
-	{ key = "omp_host_lines", on = true },
-	{ key = "omp_states", on = true },
-	{ key = "tree", on = true },
-	{ key = "icons", on = true },
-	{ key = "icon_tiles", on = true },
-	{ key = "icon_colors", on = true },
-	{ key = "name_icons", on = true },
-} :: { Option }
+-- What the list's menu turns on and off, by the part of the list it is about,
+-- in its order. `on` is how it starts. The catalogs in locales/ have its label
+-- under `text`; what shows a part as a whole has none and goes by the part's.
+export type Option = { key: string, part: string, text: string?, on: boolean }
+model.PARTS = { "need", "work", "omp", "tab", "icon" }
+model.OPTIONS = {} :: { Option }
+
+local function option(part: string, key: string, text: string?, off: boolean?)
+	table.insert(model.OPTIONS, { key = key, part = part, text = text, on = not off })
+end
+-- The groups' rows are made alike, so every group has the same options.
+for _, group in { "need", "work", "omp" } do
+	option(group, group .. "s")
+	for _, detail in { "tabs", "names", "hosts", "host_lines", "states" } do
+		option(group, `{group}_{detail}`, detail)
+	end
+end
+option("work", "commands", "commands", true)
+option("tab", "tab_folders", "folders")
+option("tab", "tab_states", "states")
+option("tab", "tree", "tree")
+option("icon", "icons")
+option("icon", "icon_tiles", "tiles")
+option("icon", "icon_colors", "colors")
+option("icon", "name_icons", "name_icons")
 
 -- Every option's state, given the ones that were changed.
 function model.options(changed: { [string]: boolean }): { [string]: boolean }
@@ -603,7 +612,7 @@ function model.rows(
 		-- What the tab says itself: its only pane's status, or with the panes
 		-- left out their most pressing badge, else their longest work.
 		local said, since = nil :: Pane?, nil :: Pane?
-		if not split or not options.tree then
+		if options.tab_states and not (split and options.tree) then
 			for _, p in list do
 				local tone, clock = badge(p), mem.clocks[p.pane]
 				local best = said and badge(said)
@@ -621,6 +630,7 @@ function model.rows(
 			tab = t.id,
 			title = title,
 			sub = sub,
+			under = if options.tab_folders then sub else nil,
 			icon = front,
 			glyph = glyph,
 			hue = hue,
@@ -649,40 +659,54 @@ function model.rows(
 					last = i == #list or nil,
 					busy = mem.clocks[p.pane] ~= nil or nil,
 					tab_busy = busy or nil,
-					badge = badge(p),
-					time = time(p),
+					badge = if options.tab_states then badge(p) else nil,
+					time = if options.tab_states then time(p) else nil,
 				}
 				table.insert(out, row)
 			end
 		end
 
-		-- A row at the top that opens `p`; `mark` tells its group's from others.
-		-- `under` goes below its title in place of the tab.
+		-- A row at the top that opens `p`: the same in every group, less what the
+		-- group's own options leave out.
 		local where = t.name or short(t.cwd or "")
-		local function link(mark: string, p: Pane, title: string, under: string?): Row
-			local face, own, tint = icon(p)
-			local name = folder(title)
-			local parts: { string } = {}
-			for _, part in { under or where, place or "" } do
-				if part ~= "" and part ~= name then
-					table.insert(parts, part)
-				end
+		local function link(group: string, p: Pane): Row
+			local function wants(detail: string): boolean
+				return options[`{group}_{detail}`]
 			end
-			return {
-				key = mark .. p.pane,
+			-- An omp that hasn't named its session yet goes by its tab alone.
+			local session: string? = folder(name(short(p.title)))
+			if where ~= "" and open_omp(p) and model.glyph(p.title) == nil then
+				session = nil
+			end
+			-- The name its tab was given, over the session's. A tab without one
+			-- goes by its session's, over its folder.
+			local head, other = where, session
+			if t.name == nil or not wants("tabs") then
+				head, other = session or t.name or folder(where), where
+			end
+			if other == head or other == "" then
+				other = nil
+			end
+			local face, own, tint = icon(p)
+			local row: Row = {
+				key = string.sub(group, 1, 1) .. p.pane,
 				kind = "link",
 				id = p.pane,
 				tab = t.id,
-				title = name,
-				sub = if #parts > 0 then table.concat(parts, ", ") else nil,
+				title = head,
+				sub = if other and place then `{other}, {place}` else other or place,
+				under = if wants("names") then other else nil,
+				host = if wants("hosts") then place else nil,
 				icon = face,
 				glyph = own,
 				hue = tint,
 				busy = mem.clocks[p.pane] ~= nil or nil,
 				tab_busy = busy or nil,
-				badge = badge(p),
-				time = time(p),
+				badge = if wants("states") then badge(p) else nil,
+				time = if wants("states") then time(p) else nil,
 			}
+			row.apart = (wants("host_lines") and row.under ~= nil and row.host ~= nil) or nil
+			return row
 		end
 		for _, p in list do
 			local tone, clock = badge(p), mem.clocks[p.pane]
@@ -692,32 +716,23 @@ function model.rows(
 			local need = options.needs and tone ~= nil and not shown
 			local work = options.works and tone == nil and clock ~= nil and (agent or options.commands)
 			if need and tone then
-				table.insert(needs, { row = link("n", p, name(short(p.title))), by = RANK[tone] })
+				table.insert(needs, { row = link("need", p), by = RANK[tone] })
 			elseif work and clock then
-				table.insert(works, { row = link("w", p, name(short(p.title))), by = clock.start })
+				table.insert(works, { row = link("work", p), by = clock.start })
 			end
 			if options.omps and open_omp(p) then
-				-- It goes by the name its tab was given, with its session's under
-				-- it. In a tab without one it goes by its session's, else by the
-				-- folder, over what the list below calls that tab.
-				local session = if model.glyph(p.title) then name(p.title) else nil
-				local named = if options.omp_tabs then t.name else nil
-				local row = link("o", p, named or session or where, if named then session else nil)
+				local row = link("omp", p)
 				row.thin = true
 				row.on = p.focused or nil
-				local other = if named then session elseif options.omp_tabs then folder(title) else nil
-				row.under = if other ~= row.title then other else nil
-				row.host = if options.omp_hosts then place else nil
-				row.apart = (options.omp_host_lines and row.under ~= nil and row.host ~= nil) or nil
-				if not options.omp_states then
-					row.badge, row.time = nil, nil
-				elseif state[p.pane] == "waiting_input" then
-					row.doing = "waiting"
-				elseif clock then
-					-- Also when a bell has it on alert.
-					row.doing, row.badge, row.time = "working", nil, elapsed(clock)
-				else
-					row.doing = "idle"
+				if options.omp_states then
+					if state[p.pane] == "waiting_input" then
+						row.doing = "waiting"
+					elseif clock then
+						-- Also when a bell has it on alert.
+						row.doing, row.badge, row.time = "working", nil, elapsed(clock)
+					else
+						row.doing = "idle"
+					end
 				end
 				table.insert(omps, { row = row, by = 0 })
 			end

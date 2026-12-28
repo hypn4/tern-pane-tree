@@ -28,8 +28,10 @@ local folding = nil
 local holding = nil
 local latest = nil
 local render
--- The options' menu: where it was opened (nil: at its button), the option just
--- picked in it, to open it again on, and the last time the command asked.
+-- The options' menu: the part of the list it is about (nil: all, to pick one),
+-- where it was opened (nil: at its button), the option just picked in it, to
+-- open it again on, and the last time the command asked.
+local menu_part = nil
 local menu_at = nil
 local picked = nil
 local asked = 0
@@ -38,19 +40,40 @@ local function send(ui, node, event, id)
 	ui.send(node.key, event, tostring(id))
 end
 
--- Its button takes the answers wherever it opens.
+-- Its button takes the answers wherever it opens. Tern's menus have none inside
+-- them, so a part's options take the place of the parts.
 local function open_menu(ui, select)
 	local items = {}
-	for i, option in latest.options do
-		items[i] = { id = tostring(option.id), label = option.label, keys = if option.on then "✓" else nil }
+	if menu_part == nil then
+		for i, part in latest.parts do
+			items[i] = { id = part.id, label = part.label, keys = "❯" }
+		end
+	else
+		for _, option in latest.options do
+			if option.part == menu_part then
+				table.insert(items, {
+					id = tostring(option.id),
+					label = option.label,
+					keys = if option.on then "✓" else nil,
+				})
+				if option.whole then
+					table.insert(items, "-")
+				end
+			end
+		end
+		table.insert(items, "-")
+		table.insert(items, { id = "back", label = latest.text.back, keys = "❮" })
 	end
 	ui.menu("foot", items, { x = menu_at and menu_at.x, y = menu_at and menu_at.y, select = select })
 end
 
--- A secondary click on a heading opens it there.
-local function menu_here(ui, ev)
-	menu_at = { x = ev.clientX, y = ev.clientY }
-	open_menu(ui)
+-- A secondary click on a heading opens the options of its part there.
+local function menu_here(part)
+	return function(ui, ev)
+		menu_part = part
+		menu_at = { x = ev.clientX, y = ev.clientY }
+		open_menu(ui)
+	end
 end
 
 local function draw_foot(top)
@@ -59,10 +82,21 @@ local function draw_foot(top)
 		title = latest.text.hint,
 		on = {
 			click = function(ui)
-				menu_at = nil
+				menu_part, menu_at = nil, nil
 				open_menu(ui)
 			end,
 			menu = function(ui, ev, node)
+				if ev.value == "" then
+					return
+				elseif menu_part == nil or ev.value == "back" then
+					local from = menu_part
+					menu_part = if from then nil else ev.value
+					-- Not at once: the menu that closes still hands the focus back.
+					ui.after(0, function(ui)
+						open_menu(ui, from)
+					end)
+					return
+				end
 				for _, option in latest.options do
 					if tostring(option.id) == ev.value then
 						picked = option
@@ -219,7 +253,7 @@ function draw.host(root, row)
 		["data-state"] = row.state,
 		motion = MOTION,
 		on = {
-			contextmenu = menu_here,
+			contextmenu = menu_here("tab"),
 			pointerleave = function(ui)
 				if holding == row.key then
 					holding = nil
@@ -238,7 +272,7 @@ function draw.session(root, row)
 		class = "pt-session" .. (if row.on then " on" else "") .. (if row.nested then " nested" else ""),
 		["data-session"] = row.title,
 		motion = MOTION,
-		on = { contextmenu = menu_here },
+		on = { contextmenu = menu_here("tab") },
 	}), row)
 end
 
@@ -247,7 +281,7 @@ function draw.group(root, row)
 		class = "pt-group",
 		["data-group"] = row.key,
 		motion = MOTION,
-		on = { contextmenu = menu_here },
+		on = { contextmenu = menu_here(row.key) },
 	}), row)
 end
 
@@ -261,7 +295,8 @@ local function label(row)
 		said = `working {row.time}`
 	end
 	local out = row.title
-	for _, part in { row.under or "", row.host or "", said or "" } do
+	local link = row.kind == "link"
+	for _, part in { link and row.under or "", link and row.host or "", said or "" } do
 		if part ~= "" then
 			out ..= `, {part}`
 		end
@@ -269,7 +304,7 @@ local function label(row)
 	return out
 end
 
--- A tab's row, and a link's: an icon, a name over where it is, a status.
+-- A tab's row, and a link's: an icon, a name over what goes under it, a status.
 function draw.tab(root, row)
 	local tab = kit.el(root, row.key, "button", {
 		class = classes(if row.thin then "pt-link thin" elseif row.kind == "link" then "pt-link" else "pt-tab", row),
@@ -289,11 +324,7 @@ function draw.tab(root, row)
 	end
 	local text = kit.el(tab, "text", "span", { class = "pt-text" })
 	kit.el(text, "title", "span", { class = "pt-title", text = row.title })
-	if not row.thin then
-		if row.sub then
-			kit.el(text, "sub", "span", { class = "pt-sub", text = row.sub })
-		end
-	elseif row.under and row.host and not row.apart then
+	if row.under and row.host and not row.apart then
 		local pair = kit.el(text, "pair", "span", { class = "pt-sub pt-pair" })
 		kit.el(pair, "under", "span", { class = "pt-in", text = row.under })
 		kit.el(pair, "host", "span", { class = "pt-at", text = `, {row.host}` })
@@ -393,7 +424,7 @@ function render(ui, data)
 	end
 	if data.asked ~= asked then
 		asked = data.asked
-		menu_at = nil
+		menu_part, menu_at = nil, nil
 		open_menu(ui)
 	end
 end

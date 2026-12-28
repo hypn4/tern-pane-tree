@@ -1,5 +1,6 @@
 # Every open omp goes by its tab's name and says on its row which session and
-# host it is and what it is doing. The menu puts session and host on one line.
+# host it is and what it is doing. So does one at work, under Working. A
+# heading's own options put session and host on one line, in its rows only.
 size 1280 800
 ready
 tabs vertical
@@ -9,7 +10,7 @@ key Enter
 expect "reported"
 tab new
 rename "busy"
-type "tests/fixtures/omp 60"
+type "tests/fixtures/omp 60 done '🧪 RUN: Tests'"
 key Enter
 expect "started"
 session new "Default"
@@ -19,17 +20,17 @@ key Enter
 expect "reported"
 wait 1100
 expect-node ".pt-link.thin[aria-label='resting, 🧪 OCR: Hangul, macOS, idle'] .pt-text > .pt-in + .pt-at"
-# Tabs that lend their omp their name don't say it twice.
-expect-node ".pt-link.thin[aria-label^='busy, macOS, working '] .pt-time"
+expect-node ".pt-link.thin[aria-label^='busy, 🧪 RUN: Tests, macOS, working '] .pt-time"
+expect-node ".pt-link:not(.thin)[aria-label^='busy, 🧪 RUN: Tests, macOS, '] .pt-text > .pt-in + .pt-at"
+# A tab whose session has no name doesn't say its own twice.
 expect-node ".pt-link.thin[aria-label='asking, PC, waiting'] .pt-badge[data-tone='waiting']"
-click ".pt-foot"
+click ".pt-group[data-group='work'] .pt-fold" right
 wait 300
-key ArrowDown
-key ArrowDown
 key ArrowDown
 key ArrowDown
 key ArrowDown
 key ArrowDown
 key Enter
 wait 500
-expect-node ".pt-link.thin[aria-label='resting, 🧪 OCR: Hangul, macOS, idle'] .pt-pair > .pt-in + .pt-at"
+expect-node ".pt-link:not(.thin)[aria-label^='busy, 🧪 RUN: Tests, macOS, '] .pt-pair > .pt-in + .pt-at"
+expect-node ".pt-link.thin[aria-label='resting, 🧪 OCR: Hangul, macOS, idle'] .pt-text > .pt-in + .pt-at"
